@@ -1,4 +1,4 @@
-name = "texmo-hostel-mini"
+name = "texmo-hostel-management"
 main = "index.js"
 compatibility_date = "2025-01-01"
 
@@ -10,8 +10,8 @@ crons = ["0 2 1 * *"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "texmo-hostel-mini-db"
-database_id = "a79611ff-cf3e-4498-86d8-8dd03ab8dc8f"
+database_name = "texmo-hostel-management-db"
+database_id = "d4d9597a-5794-4fc9-bae6-21d7649a5035"
 
 [[rules]]
 type = "Text"
