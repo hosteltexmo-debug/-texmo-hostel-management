@@ -1,0 +1,19 @@
+name = "texmo-hostel-management"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+HR_MASTER_KEY = "TEXMO2026"
+
+[triggers]
+crons = ["0 2 1 * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "texmo-hostel-management-db"
+database_id = "d4d9597a-5794-4fc9-bae6-21d7649a5035"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
