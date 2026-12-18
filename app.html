@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Texmo Hostel Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+    #app-shell.hidden, #auth-view.hidden, #modal-backdrop.hidden { display: none; }
+    body.preload-hide > *:not(#app-loader) { opacity: 0; }
+    #app-loader { position: fixed; inset: 0; background: #f4fbf7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 9999; font-family: Inter, system-ui, sans-serif; color: #065f46; font-weight: 700; }
+    #app-loader .spin { width: 34px; height: 34px; border: 4px solid #a7f3d0; border-top-color: #065f46; border-radius: 50%; animation: texmoSpin 0.8s linear infinite; }
+    @keyframes texmoSpin { to { transform: rotate(360deg); } }
+    .live-dot { animation: pulseDot 1.6s infinite ease-in-out; }
+  </style>
+</head>
+<body class="preload-hide bg-[#f4fbf7] text-slate-900 min-h-screen flex flex-col" style="background-color:#f4fbf7;color:#0f172a;">
+  <div id="app-loader"><div class="spin"></div><div style="font-size:14px;">Loading Texmo Hostel Management…</div></div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 border border-slate-200"></div>
+  </div>
+
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-green-800">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+      <div class="bg-emerald-900 text-white px-6 py-5 flex items-center justify-between border-b border-emerald-800">
+        <div class="flex items-center gap-3">
+          <svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="11" fill="#ffffff" fill-opacity="0.14" stroke="#6ee7b7" stroke-opacity="0.45" stroke-width="1.2"/>
+            <path d="M8 18L20 9L32 18V31C32 31.8 31.3 32.5 30.5 32.5H9.5C8.7 32.5 8 31.8 8 31V18Z" fill="#ffffff" fill-opacity="0.95"/>
+            <path d="M6 18.5L20 7.5L34 18.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="13" y="19" width="4" height="4" rx="0.8" fill="#047857"/>
+            <rect x="23" y="19" width="4" height="4" rx="0.8" fill="#047857"/>
+            <path d="M17.5 32.5V26.5C17.5 25.4 18.4 24.5 19.5 24.5H20.5C21.6 24.5 22.5 25.4 22.5 26.5V32.5" fill="#065f46"/>
+            <circle cx="29.5" cy="11.5" r="3" fill="#34d399"/>
+          </svg>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight">Texmo Hostel Management</h1>
+            <p class="text-xs text-emerald-200">Multi-Hostel &amp; Shift Attendance</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Live</span>
+      </div>
+
+        <!-- Illustrated Hostel Campus Banner & Features -->
+        <div class="bg-gradient-to-br from-emerald-50 to-white border-b border-emerald-100 px-5 pt-4 pb-3">
+          <svg viewBox="0 0 420 128" class="w-full h-28 rounded-2xl bg-gradient-to-b from-emerald-100/70 to-emerald-50 border border-emerald-200/80 mb-3" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="365" cy="28" r="14" fill="#fde047" opacity="0.9"/>
+            <path d="M0 104 Q105 94 210 102 T420 100 L420 128 L0 128 Z" fill="#10b981" opacity="0.22"/>
+            <rect x="0" y="106" width="420" height="22" fill="#065f46" opacity="0.14"/>
+            <!-- Left Tree -->
+            <rect x="34" y="76" width="6" height="28" rx="2" fill="#78350f"/>
+            <circle cx="37" cy="64" r="16" fill="#059669"/>
+            <circle cx="27" cy="70" r="11" fill="#10b981"/>
+            <circle cx="47" cy="70" r="11" fill="#34d399"/>
+            <!-- Hostel Building 1 -->
+            <rect x="76" y="42" width="102" height="62" rx="4" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+            <path d="M70 44 L127 16 L184 44 Z" fill="#047857"/>
+            <rect x="90" y="54" width="14" height="14" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="120" y="54" width="14" height="14" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="150" y="54" width="14" height="14" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="118" y="78" width="18" height="26" rx="2" fill="#065f46"/>
+            <!-- Hostel Building 2 -->
+            <rect x="194" y="52" width="84" height="52" rx="4" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+            <path d="M189 54 L236 30 L283 54 Z" fill="#059669"/>
+            <rect x="206" y="64" width="13" height="12" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="229" y="64" width="13" height="12" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="252" y="64" width="13" height="12" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+            <rect x="228" y="83" width="16" height="21" rx="2" fill="#047857"/>
+            <!-- Cab Van -->
+            <rect x="304" y="80" width="52" height="20" rx="5" fill="#047857"/>
+            <rect x="310" y="84" width="12" height="8" rx="1.5" fill="#ecfdf5"/>
+            <rect x="326" y="84" width="14" height="8" rx="1.5" fill="#ecfdf5"/>
+            <circle cx="316" cy="102" r="5" fill="#1e293b"/>
+            <circle cx="344" cy="102" r="5" fill="#1e293b"/>
+            <!-- Right Tree -->
+            <rect x="382" y="78" width="6" height="26" rx="2" fill="#78350f"/>
+            <circle cx="385" cy="67" r="14" fill="#059669"/>
+            <circle cx="376" cy="73" r="10" fill="#34d399"/>
+          </svg>
+          <div class="text-center mb-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">How Texmo Hostel Management Works</h2>
+            <p class="text-[11px] text-emerald-800 mt-0.5">4 Hostels • Live Bed Allotment • 30s Cab QR • Cab Monitoring • Background Check</p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] text-emerald-900">
+            <div class="bg-white rounded-lg border border-emerald-200 px-2.5 py-1.5 font-semibold">1. Select Role &amp; Room on Join</div>
+            <div class="bg-white rounded-lg border border-emerald-200 px-2.5 py-1.5 font-semibold">2. Scan Live Cab QR to Board</div>
+            <div class="bg-white rounded-lg border border-emerald-200 px-2.5 py-1.5 font-semibold">3. Auto IN After Shift Ends</div>
+            <div class="bg-white rounded-lg border border-emerald-200 px-2.5 py-1.5 font-semibold">4. HR Gate Pass &amp; BG Check</div>
+          </div>
+        </div>
+      <div class="p-6">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5">
+          <button type="button" id="role-emp-btn" class="py-2 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-xs">Employee</button>
+          <button type="button" id="role-intern-btn" class="py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">Intern</button>
+          <button type="button" id="role-hr-btn" class="py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">HR Management</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-4 border-b border-slate-200 pb-2">
+          <div class="flex gap-4">
+            <button type="button" id="mode-login-btn" class="text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 pb-2 -mb-2.5">Sign In</button>
+            <button type="button" id="mode-register-btn" class="text-sm font-semibold text-slate-500 hover:text-slate-800 pb-2 -mb-2.5">Register</button>
+          </div>
+          <span id="auth-role-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Employee Portal</span>
+        </div>
+        <div id="auth-active-banner" class="mb-3 px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold text-center shadow-xs">Active Portal: EMPLOYEE</div>
+
+        <form id="auth-form" class="space-y-3.5">
+          <div id="login-fields" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Employee / Intern / HR ID</label>
+              <input id="login-id" type="text" placeholder="Enter your ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+              <input id="login-pass" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div id="register-fields" class="space-y-3 hidden">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                <input id="reg-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" id="reg-id-label">Employee ID</label>
+                <input id="reg-id" type="text" placeholder="EMP-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div id="reg-emp-only" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Select Hostel</label>
+                <select id="reg-hostel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+                  <select id="reg-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <option value="PDN">PDN</option>
+                    <option value="PDN2">PDN2</option>
+                    <option value="PDN3">PDN3</option>
+                    <option value="MDN">MDN</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Default Shift</label>
+                  <select id="reg-shift" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <option value="7.30 to 4.00">7.30 to 4.00</option>
+                    <option value="4.00 to 12.30">4.00 to 12.30</option>
+                    <option value="12.30 to 7.30">12.30 to 7.30</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Room</label>
+                  <select id="reg-room" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+                  <input id="reg-phone" type="tel" placeholder="Mobile Number" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Weekly Off Day (No Silent Leave on this day)</label>
+                <select id="reg-week-off" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="Sunday" selected>Sunday</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="None">No Fixed Week-Off</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="reg-hr-only" class="hidden">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <label class="block text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                  <i data-lucide="key-round" class="w-3.5 h-3.5"></i> HR Master Key Required
+                </label>
+                <input id="reg-master-key" type="password" placeholder="Enter HR Master Key" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+              <input id="reg-pass" type="password" placeholder="Min 4 characters" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition">
+            Sign In to Employee Portal
+          </button>
+        </form>
+        <div class="mt-5 pt-3 border-t border-emerald-100 text-center">
+          <p class="text-[11px] font-semibold text-emerald-700/80 tracking-wide">Developed by <span class="font-bold text-emerald-900">Akash Raja PDN</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen pb-16 md:pb-0">
+    <header class="bg-emerald-900 text-white sticky top-0 z-30 border-b border-emerald-800 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <button type="button" id="brand-home-btn" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition">
+          <svg viewBox="0 0 40 40" class="w-8 h-8 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="#ffffff" fill-opacity="0.16" stroke="#6ee7b7" stroke-opacity="0.45" stroke-width="1.2"/>
+            <path d="M8 18L20 9L32 18V31C32 31.8 31.3 32.5 30.5 32.5H9.5C8.7 32.5 8 31.8 8 31V18Z" fill="#ffffff" fill-opacity="0.95"/>
+            <path d="M6 18.5L20 7.5L34 18.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="13" y="19" width="4" height="4" rx="0.8" fill="#047857"/>
+            <rect x="23" y="19" width="4" height="4" rx="0.8" fill="#047857"/>
+            <path d="M17.5 32.5V26.5C17.5 25.4 18.4 24.5 19.5 24.5H20.5C21.6 24.5 22.5 25.4 22.5 26.5V32.5" fill="#065f46"/>
+          </svg>
+          <div class="truncate flex items-center gap-2">
+            <span class="font-bold text-sm truncate">Texmo Hostel Management</span>
+            <span id="header-role-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 border border-emerald-400/30 uppercase"></span>
+          </div>
+        </button>
+
+
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            Live
+          </div>
+          <button type="button" id="hr-refresh-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition" title="Refresh live data">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="hr-refresh-icon"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <button type="button" id="export-all-btn" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Full Excel</span>
+          </button>
+          <button type="button" id="logout-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-medium transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+      <div class="hidden md:block border-t border-emerald-800/80 bg-emerald-950/60">
+        <div class="max-w-7xl mx-auto px-4 py-2 overflow-x-auto">
+          <nav id="desktop-nav" class="flex items-center gap-2 whitespace-nowrap"></nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5"></main>
+    <footer class="max-w-7xl w-full mx-auto px-4 py-3 text-center text-[11px] font-semibold text-emerald-800">Developed by <span class="font-bold text-emerald-950">Akash Raja PDN</span></footer>
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-between overflow-x-auto gap-1 h-16 px-2 shadow-lg"></nav>
+  </div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = 'texmo_hostel_v3_session';
+      const SHIFTS = ['7.30 to 4.00', '4.00 to 12.30', '12.30 to 7.30'];
+      const DEPTS = ['PDN', 'PDN2', 'PDN3', 'MDN'];
+
+      let state = { hostels: [], rooms: [], users: [], leaves: [], attendance: [], messages: [], gatePasses: [], residentHistory: [] };
+      let availableCache = { hostels: [], rooms: [] };
+      let currentUser = null;
+      let authRole = 'employee';
+      let authMode = 'login';
+      let activeTab = 'monitor';
+      let selectedHostelFilter = 'All Hostels';
+      let attDateFilter = todayDate();
+      let attShiftFilter = 'All Shifts';
+      let attSubTab = 'industry';
+      let qrCabFilter = 'Cab 1';
+      let reportMonth = new Date().toISOString().slice(0, 7);
+      let reportYear = new Date().toISOString().slice(0, 4);
+      let qrScanner = null;
+      let qrTimer = null;
+      let pollTimer = null;
+
+      function todayDate() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-white';
+        el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      let authToken = localStorage.getItem('texmo_auth_token') || '';
+      let leaveSubTab = 'pending';
+      let bgFilterMode = 'day';
+      let bgFilterVal = '';
+
+      function setAuthToken(tok) {
+        authToken = tok || '';
+        if (authToken) localStorage.setItem('texmo_auth_token', authToken);
+        else localStorage.removeItem('texmo_auth_token');
+      }
+
+      async function api(url, opts = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        const res = await fetch(url, { ...opts, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401 && url !== '/api/login' && url !== '/api/register' && currentUser) {
+            if (pollTimer) clearInterval(pollTimer);
+            currentUser = null;
+            setAuthToken('');
+            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+            showToast('Session expired — please sign in again.', 'error');
+          }
+          const e = new Error(data.error || 'Request failed');
+          e.status = res.status;
+          throw e;
+        }
+        return data;
+      }
+
+      async function refreshState(shouldRender = true, force = false) {
+        try {
+          const data = await api('/api/state');
+          state = data;
+          if (currentUser) {
+            const fresh = state.users.find((u) => u.id === currentUser.id);
+            if (!fresh) {
+              if (pollTimer) clearInterval(pollTimer);
+              currentUser = null;
+              try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+              document.getElementById('app-shell').classList.add('hidden');
+              document.getElementById('auth-view').classList.remove('hidden');
+              showToast('Your account was removed by HR Management.', 'error');
+              return;
+            }
+            currentUser = fresh;
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(fresh)); } catch (e) {}
+          }
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
+          const modalOpen = !document.getElementById('modal-backdrop').classList.contains('hidden');
+          if (shouldRender && currentUser && (force || (!isTyping && !modalOpen && !qrScanner))) renderApp();
+        } catch (err) {
+          if (err && err.status === 401) {
+            if (pollTimer) clearInterval(pollTimer);
+            currentUser = null;
+            setAuthToken('');
+            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+            showToast('Security update: Please sign in again.', 'error');
+            return;
+          }
+          if (currentUser && force) {
+            showToast((err && err.message) || 'Could not load live data. Tap Refresh to retry.', 'error');
+          }
+        }
+      }
+
+      async function loadRegistrationOptions() {
+        const hostelSel = document.getElementById('reg-hostel');
+        const roomSel = document.getElementById('reg-room');
+        if (!hostelSel || !roomSel) return;
+        try {
+          if (!availableCache.hostels.length) {
+            availableCache = await api('/api/rooms-availability');
+          }
+          if (!hostelSel.options.length || hostelSel.options.length !== availableCache.hostels.length) {
+            const prev = hostelSel.value;
+            hostelSel.innerHTML = availableCache.hostels.map((h) => `<option value="${h}">${h}</option>`).join('');
+            if (prev && availableCache.hostels.includes(prev)) hostelSel.value = prev;
+          }
+          const h = hostelSel.value;
+          const list = availableCache.rooms.filter((r) => r.hostel === h);
+          roomSel.innerHTML = '';
+          if (!list.length) {
+            const opt = document.createElement('option');
+            opt.value = ''; opt.textContent = 'No rooms added by HR yet'; opt.disabled = true;
+            roomSel.appendChild(opt);
+            return;
+          }
+          list.forEach((r) => {
+            const opt = document.createElement('option');
+            opt.value = r.room_name;
+            const fullTag = r.occupied >= r.total_capacity ? ' - FULL' : '';
+            opt.textContent = `${r.block}: ${r.room_name} (${r.occupied}/${r.total_capacity})${fullTag}`;
+            if (r.occupied >= r.total_capacity) opt.disabled = true;
+            roomSel.appendChild(opt);
+          });
+        } catch (e) {}
+      }
+
+      const roleLabel = (r) => ({ employee: 'Employee', intern: 'Intern', hr: 'HR Management' }[r] || 'Employee');
+      const roleBadge = (r) => {
+        const cls = { intern: 'bg-violet-100 text-violet-700', employee: 'bg-emerald-100 text-emerald-800', hr: 'bg-emerald-900 text-white' };
+        return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${cls[r] || cls.employee}">${roleLabel(r)}</span>`;
+      };
+      const getEmployees = (hostel = 'All Hostels') => state.users.filter((u) => u.role !== 'hr' && (hostel === 'All Hostels' || u.hostel === hostel));
+      const getOccupied = (hostel = 'All Hostels') => getEmployees(hostel).filter((u) => u.status !== 'VACATED');
+      const getRoomOccupants = (hostel, roomName) => state.users.filter((u) => u.role !== 'hr' && u.hostel === hostel && u.room === roomName && u.status !== 'VACATED');
+
+      function hasApprovedLeaveOnDate(empId, dateStr) {
+        return state.leaves.some((l) => l.emp_id === empId && l.status === 'Approved' && l.from_date <= dateStr && l.to_date >= dateStr);
+      }
+
+      function getEffectiveAttStatus(emp, dateStr) {
+        const rec = state.attendance.find((a) => a.att_date === dateStr && a.emp_id === emp.id);
+        if (rec) return { status: rec.att_status, shift: rec.shift, recorded: true };
+        if (hasApprovedLeaveOnDate(emp.id, dateStr)) return { status: 'Approved Leave', shift: emp.shift, recorded: false };
+        return { status: 'Unmarked (Silent?)', shift: emp.shift, recorded: false };
+      }
+
+      function calcHostelLeaveStats(hostelName, dateStr) {
+        const active = getOccupied(hostelName);
+        if (!active.length) return { total: 0, approved: 0, silent: 0, totalPct: '0.0', approvedPct: '0.0', silentPct: '0.0' };
+        let approved = 0;
+        let silent = 0;
+        active.forEach((emp) => {
+          const eff = getEffectiveAttStatus(emp, dateStr);
+          if (eff.status === 'Approved Leave') approved++;
+          else if (eff.status === 'Silent Leave') silent++;
+        });
+        const totalLeave = approved + silent;
+        return {
+          total: active.length,
+          approved,
+          silent,
+          totalPct: ((totalLeave / active.length) * 100).toFixed(1),
+          approvedPct: ((approved / active.length) * 100).toFixed(1),
+          silentPct: ((silent / active.length) * 100).toFixed(1),
+        };
+      }
+
+      function downloadExcel(filename, sheets) {
+        try {
+          if (window.XLSX) {
+            const wb = XLSX.utils.book_new();
+            sheets.forEach((s) => {
+              const ws = XLSX.utils.json_to_sheet(s.rows.length ? s.rows : [{ Info: 'No records available' }]);
+              XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+            });
+            XLSX.writeFile(wb, `${filename}_${todayDate()}.xlsx`);
+            showToast(`Downloaded ${filename}_${todayDate()}.xlsx`);
+            return;
+          }
+        } catch (e) {}
+        const first = sheets[0];
+        if (!first || !first.rows.length) { showToast('No data to export', 'warning'); return; }
+        const headers = Object.keys(first.rows[0]);
+        const csv = [headers.join(','), ...first.rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `${filename}_${todayDate()}.csv`; a.click(); URL.revokeObjectURL(url);
+      }
+
+      const buildEmployeeRows = (list) => list.map((e) => ({
+        'Hostel': e.hostel, 'Employee ID': e.id, 'Name': e.name, 'Department': e.dept,
+        'Default Shift': e.shift, 'Room': e.room || '-', 'Hostel Status': e.status, 'Phone': e.phone || '-', 'Last Update': e.last_update || '-'
+      }));
+      const buildRoomRows = (hostel = 'All Hostels') => state.rooms
+        .filter((r) => hostel === 'All Hostels' || r.hostel === hostel)
+        .map((r) => {
+          const occ = getRoomOccupants(r.hostel, r.room_name);
+          const totalCap = r.base_capacity + (r.extra_beds || 0);
+          return {
+            'Hostel': r.hostel, 'Block / Floor': r.block, 'Room': r.room_name,
+            'Base Beds': r.base_capacity, 'Manual Extra Beds': r.extra_beds || 0, 'Total Limit': totalCap,
+            'Occupied': occ.length, 'Free': Math.max(0, totalCap - occ.length),
+            'Members': occ.map((x) => `${x.name} (${x.dept})`).join('; ') || 'Empty'
+          };
+        });
+      const buildAttendanceRows = (hostel, dateStr) => getOccupied(hostel).map((e) => {
+        const eff = getEffectiveAttStatus(e, dateStr);
+        return {
+          'Date': dateStr, 'Hostel': e.hostel, 'ID': e.id, 'Type': roleLabel(e.role), 'Name': e.name,
+          'Department': e.dept, 'Shift': eff.shift, 'Attendance': eff.status
+        };
+      });
+      const buildLeaveRows = (list) => list.map((l) => ({
+        'Hostel': l.hostel, 'ID': l.id, 'Employee ID': l.emp_id, 'Name': l.emp_name, 'Department': l.dept,
+        'Type': l.leave_type, 'From': l.from_date, 'To': l.to_date, 'Reason': l.reason, 'Status': l.status, 'Remark': l.remark || '-'
+      }));
+      const buildMessageRows = (list) => list.map((m) => ({
+        'Hostel': m.hostel, 'ID': m.id, 'Category': m.category, 'Sender': m.sender_name,
+        'Role': m.sender_role.toUpperCase(), 'Title': m.title, 'Message': m.body, 'Time': m.created_at
+      }));
+
+      function syncAuthUI() {
+        const roleBtns = {
+          employee: document.getElementById('role-emp-btn'),
+          intern: document.getElementById('role-intern-btn'),
+          hr: document.getElementById('role-hr-btn'),
+        };
+        const loginBtn = document.getElementById('mode-login-btn');
+        const regBtn = document.getElementById('mode-register-btn');
+        const loginFields = document.getElementById('login-fields');
+        const regFields = document.getElementById('register-fields');
+        const empOnly = document.getElementById('reg-emp-only');
+        const hrOnly = document.getElementById('reg-hr-only');
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const badge = document.getElementById('auth-role-badge');
+        const idLabel = document.getElementById('reg-id-label');
+        const regIdInput = document.getElementById('reg-id');
+
+        const roleTheme = {
+          employee: { active: 'bg-emerald-700 text-white shadow-md ring-2 ring-emerald-700/20', banner: 'bg-emerald-700', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', label: 'EMPLOYEE PORTAL' },
+          intern: { active: 'bg-teal-700 text-white shadow-md ring-2 ring-teal-700/20', banner: 'bg-teal-700', badge: 'bg-teal-100 text-teal-800 border-teal-200', label: 'INTERN PORTAL' },
+          hr: { active: 'bg-slate-900 text-white shadow-md ring-2 ring-slate-900/20', banner: 'bg-slate-900', badge: 'bg-slate-200 text-slate-900 border-slate-300', label: 'HR MANAGEMENT PORTAL' },
+        };
+        const rt = roleTheme[authRole] || roleTheme.employee;
+        Object.entries(roleBtns).forEach(([r, btn]) => {
+          if (!btn) return;
+          btn.className = authRole === r
+            ? `py-2.5 rounded-lg text-xs font-extrabold transition ${rt.active}`
+            : 'py-2.5 rounded-lg text-xs font-semibold transition bg-transparent text-slate-600 hover:bg-slate-200/70 hover:text-slate-900';
+        });
+        const activeBanner = document.getElementById('auth-active-banner');
+        if (activeBanner) {
+          activeBanner.className = `mb-3 px-3 py-2 rounded-xl ${rt.banner} text-white text-xs font-extrabold text-center tracking-wide shadow-xs`;
+          activeBanner.textContent = (authMode === 'login' ? 'Signing in to: ' : 'Registering for: ') + rt.label;
+        }
+        if (badge) {
+          badge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full border ${rt.badge}`;
+          badge.textContent = rt.label;
+        }
+        const label = roleLabel(authRole);
+        badge.textContent = `${label} Access`;
+        idLabel.textContent = `${label} ID`;
+        if (regIdInput) regIdInput.placeholder = authRole === 'intern' ? 'INT-01' : authRole === 'hr' ? 'HR-01' : 'EMP-01';
+
+        if (authMode === 'login') {
+          loginBtn.className = 'text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 pb-2 -mb-2.5';
+          regBtn.className = 'text-sm font-semibold text-slate-500 hover:text-slate-800 pb-2 -mb-2.5';
+          loginFields.classList.remove('hidden'); regFields.classList.add('hidden');
+          submitBtn.textContent = `Sign In to ${label} Portal`;
+        } else {
+          regBtn.className = 'text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 pb-2 -mb-2.5';
+          loginBtn.className = 'text-sm font-semibold text-slate-500 hover:text-slate-800 pb-2 -mb-2.5';
+          loginFields.classList.add('hidden'); regFields.classList.remove('hidden');
+          if (authRole === 'hr') {
+            hrOnly.classList.remove('hidden'); empOnly.classList.add('hidden');
+            submitBtn.textContent = 'Register HR Management Account';
+          } else {
+            hrOnly.classList.add('hidden'); empOnly.classList.remove('hidden');
+            availableCache = { hostels: [], rooms: [] };
+            loadRegistrationOptions();
+            submitBtn.textContent = `Register ${label} Account`;
+          }
+        }
+      }
+
+      document.getElementById('role-emp-btn').addEventListener('click', () => { authRole = 'employee'; syncAuthUI(); });
+      document.getElementById('role-intern-btn').addEventListener('click', () => { authRole = 'intern'; syncAuthUI(); });
+            document.getElementById('role-hr-btn').addEventListener('click', () => { authRole = 'hr'; syncAuthUI(); });
+      document.getElementById('mode-login-btn').addEventListener('click', () => { authMode = 'login'; syncAuthUI(); });
+      document.getElementById('mode-register-btn').addEventListener('click', () => { authMode = 'register'; syncAuthUI(); });
+      document.getElementById('reg-hostel').addEventListener('change', loadRegistrationOptions);
+
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('auth-submit-btn');
+        btn.disabled = true;
+        try {
+          if (authMode === 'login') {
+            const { user, token } = await api('/api/login', {
+              method: 'POST',
+              body: JSON.stringify({ id: document.getElementById('login-id').value.trim(), password: document.getElementById('login-pass').value, role: authRole }),
+            });
+            setAuthToken(token);
+            await enterApp(user);
+          } else {
+            const name = document.getElementById('reg-name').value.trim();
+            const id = document.getElementById('reg-id').value.trim();
+            const password = document.getElementById('reg-pass').value;
+            if (!name || !id || password.length < 4) throw new Error('Enter Name, ID, and Password (min 4 chars).');
+            const { user, token } = await api('/api/register', {
+              method: 'POST',
+              body: JSON.stringify({
+                id, name, role: authRole, password,
+                hostel: document.getElementById('reg-hostel').value,
+                dept: document.getElementById('reg-dept').value,
+                shift: document.getElementById('reg-shift').value,
+                room: document.getElementById('reg-room').value,
+                phone: document.getElementById('reg-phone').value.trim(), weekOff: document.getElementById('reg-week-off')?.value || 'Sunday',
+                masterKey: document.getElementById('reg-master-key').value.trim(),
+              }),
+            });
+            setAuthToken(token);
+            showToast('Account registered!');
+            await enterApp(user);
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function enterApp(user) {
+        currentUser = user;
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
+        activeTab = user.role === 'hr' ? 'monitor' : 'my-dashboard';
+        selectedHostelFilter = user.role === 'hr' ? 'All Hostels' : user.hostel;
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        document.getElementById('header-role-pill').textContent = roleLabel(user.role);
+        renderNav();
+        lucide.createIcons();
+        await refreshState(true, true);
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          if (activeTab !== 'comm' && activeTab !== 'my-leaves' && !qrScanner) refreshState(true, false);
+        }, 7000);
+      }
+
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        if (!currentUser) return;
+        activeTab = currentUser.role === 'hr' ? 'home' : 'my-dashboard';
+        renderApp();
+      });
+      document.getElementById('hr-refresh-btn').addEventListener('click', async () => {
+        const ic = document.getElementById('hr-refresh-icon');
+        if (ic) ic.classList.add('animate-spin');
+        try {
+          await refreshState(true, true);
+          showToast('Live data refreshed!');
+        } catch (err) {
+          showToast(err.message || 'Refresh failed', 'error');
+        } finally {
+          if (ic) setTimeout(() => ic.classList.remove('animate-spin'), 300);
+        }
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        setAuthToken('');
+        currentUser = null;
+        if (pollTimer) clearInterval(pollTimer);
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      document.getElementById('export-all-btn').addEventListener('click', () => {
+        const h = currentUser.role === 'hr' ? selectedHostelFilter : currentUser.hostel;
+        downloadExcel(`Texmo_Hostels_${h.replace(/\s+/g, '_')}`, [
+          { name: 'Employees', rows: buildEmployeeRows(getEmployees(h)) },
+          { name: 'Rooms', rows: buildRoomRows(h) },
+          { name: 'Shift_Attendance', rows: buildAttendanceRows(h, attDateFilter) },
+          { name: 'Leaves', rows: buildLeaveRows(state.leaves.filter((l) => h === 'All Hostels' || l.hostel === h)) },
+          { name: 'Communication', rows: buildMessageRows(state.messages) },
+        ]);
+      });
+
+      function getNavItems() {
+        if (currentUser.role === 'hr') {
+          return [
+            { id: 'home', label: 'Home', icon: 'home' },
+            { id: 'monitor', label: 'Monitor', icon: 'activity' },
+            { id: 'employees', label: 'Employees', icon: 'users' },
+            { id: 'rooms', label: 'Rooms', icon: 'bed-double' },
+            { id: 'attendance', label: 'Cab QR', icon: 'qr-code' },
+            { id: 'cab-monitor', label: 'Cab Mon.', icon: 'bus' },
+            { id: 'leaves', label: 'Leaves', icon: 'calendar-check' },
+            { id: 'comm', label: 'Comm Hub', icon: 'message-square-warning' },
+            { id: 'reports', label: 'Reports', icon: 'file-bar-chart-2' },
+          ];
+        }
+        return [
+          { id: 'my-dashboard', label: 'My Status', icon: 'user-check' },
+          { id: 'my-attendance', label: 'Cab Scan', icon: 'camera' },
+          { id: 'my-rooms', label: 'My Hostel', icon: 'bed-double' },
+          { id: 'my-leaves', label: 'Leave Req', icon: 'calendar-plus' },
+          { id: 'comm', label: 'Comm Hub', icon: 'message-square-warning' },
+        ];
+      }
+
+      function renderNav() {
+        const items = getNavItems();
+        document.getElementById('desktop-nav').innerHTML = items.map((it) => `
+          <button type="button" data-tab="${it.id}" class="nav-tab-btn shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${activeTab === it.id ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-100 hover:bg-emerald-800/80 hover:text-white'}">
+            <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i><span>${it.label}</span>
+          </button>
+        `).join('');
+        document.getElementById('mobile-nav').innerHTML = items.map((it) => `
+          <button type="button" data-tab="${it.id}" class="nav-tab-btn shrink-0 min-w-[74px] flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl transition ${activeTab === it.id ? 'bg-emerald-100 text-emerald-800 font-bold' : 'text-slate-600 font-medium hover:bg-slate-100'}">
+            <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i><span class="text-xs leading-tight whitespace-nowrap">${it.label}</span>
+          </button>
+        `).join('');
+        document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+          b.addEventListener('click', () => { activeTab = b.dataset.tab; renderApp(); });
+        });
+      }
+
+      function renderHostelFilterBar() {
+        if (currentUser.role !== 'hr') return '';
+        const opts = ['All Hostels', ...state.hostels];
+        return `
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            ${opts.map((h) => `
+              <button type="button" data-hfilter="${h}" class="hfilter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${selectedHostelFilter === h ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${h}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function attachHostelFilterHandlers() {
+        document.querySelectorAll('.hfilter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => { selectedHostelFilter = btn.dataset.hfilter; renderApp(); });
+        });
+      }
+
+      const statusBadge = (s) => s === 'IN'
+        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>IN</span>'
+        : s === 'OUT'
+        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>OUT</span>'
+        : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">VACATED</span>';
+
+      const leaveBadge = (s) => s === 'Approved'
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Approved</span>'
+        : s === 'Rejected'
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Rejected</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pending</span>';
+
+      function openAddHostelModal() {
+        const back = document.getElementById('modal-backdrop');
+        document.getElementById('modal-box').innerHTML = `
+          <h3 class="text-base font-bold mb-2">Add New Hostel</h3>
+          <p class="text-xs text-slate-500 mb-3">Create a new hostel building. You can add blocks &amp; rooms to it right after.</p>
+          <input id="nh-name" type="text" placeholder="e.g. Kovilpalayam Hostel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4" />
+          <div class="flex justify-end gap-2">
+            <button type="button" id="nh-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+            <button type="button" id="nh-save" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Create Hostel</button>
+          </div>`;
+        back.classList.remove('hidden'); back.classList.add('flex');
+        document.getElementById('nh-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+        document.getElementById('nh-save').addEventListener('click', async () => {
+          try {
+            const name = document.getElementById('nh-name').value.trim();
+            await api('/api/hostels', { method: 'POST', body: JSON.stringify({ name }) });
+            back.classList.add('hidden'); back.classList.remove('flex');
+            selectedHostelFilter = name;
+            showToast(`Added hostel: ${name}`);
+            await refreshState(true, true);
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      }
+
+      function openAddRoomModal() {
+        const back = document.getElementById('modal-backdrop');
+        document.getElementById('modal-box').innerHTML = `
+          <h3 class="text-base font-bold mb-3">Add Block &amp; Room</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hostel</label>
+              <select id="nr-hostel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                ${state.hostels.map((h) => `<option value="${h}" ${h === (selectedHostelFilter !== 'All Hostels' ? selectedHostelFilter : 'AndiThottam') ? 'selected' : ''}>${h}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Block / Floor Name</label>
+              <input id="nr-block" type="text" placeholder="e.g. A Block or Ground Floor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Room Name</label>
+                <input id="nr-name" type="text" placeholder="e.g. R1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bed Capacity</label>
+                <input id="nr-cap" type="number" min="1" value="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-4">
+            <button type="button" id="nr-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+            <button type="button" id="nr-save" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Create Room</button>
+          </div>`;
+        back.classList.remove('hidden'); back.classList.add('flex');
+        document.getElementById('nr-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+        document.getElementById('nr-save').addEventListener('click', async () => {
+          try {
+            await api('/api/rooms', {
+              method: 'POST',
+              body: JSON.stringify({
+                hostel: document.getElementById('nr-hostel').value,
+                block: document.getElementById('nr-block').value,
+                roomName: document.getElementById('nr-name').value,
+                baseCapacity: document.getElementById('nr-cap').value,
+              }),
+            });
+            back.classList.add('hidden'); back.classList.remove('flex');
+            showToast('Room created!');
+            await refreshState(true, true);
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      }
+
+      function renderHRMonitor(main) {
+        const occupied = getOccupied(selectedHostelFilter);
+        const totalBeds = state.rooms
+          .filter((r) => selectedHostelFilter === 'All Hostels' || r.hostel === selectedHostelFilter)
+          .reduce((acc, r) => acc + r.base_capacity + (r.extra_beds || 0), 0);
+        const inCount = occupied.filter((e) => e.status === 'IN').length;
+        const outCount = occupied.filter((e) => e.status === 'OUT').length;
+        const pendingLeaves = state.leaves.filter((l) => l.status === 'Pending' && (selectedHostelFilter === 'All Hostels' || l.hostel === selectedHostelFilter)).length;
+        const today = todayDate();
+
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                HR Live Monitor — ${selectedHostelFilter}
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span> Live
+                </span>
+              </h2>
+              <p class="text-xs text-slate-500">Occupancy, Per-Hostel Leave % (Approved + Silent) &amp; Employee Control</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="add-hostel-btn" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-emerald-800 text-white text-xs font-bold">+ Add Hostel</button>
+              <button type="button" id="add-room-btn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add Room</button>
+              <button type="button" id="hr-monitor-excel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                <i data-lucide="download" class="w-4 h-4"></i> Excel
+              </button>
+            </div>
+          </div>
+
+          ${renderHostelFilterBar()}
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-semibold text-slate-500 uppercase">Occupancy</p><p class="text-2xl font-extrabold mt-1">${occupied.length} <span class="text-sm text-slate-400">/ ${totalBeds}</span></p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-semibold text-slate-500 uppercase">Currently IN</p><p class="text-2xl font-extrabold text-emerald-600 mt-1">${inCount}</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-semibold text-slate-500 uppercase">Currently OUT</p><p class="text-2xl font-extrabold text-amber-600 mt-1">${outCount}</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-[11px] font-semibold text-slate-500 uppercase">Pending Leaves</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${pendingLeaves}</p></div>
+          </div>
+
+          <!-- Separate Hostel Leave % Cards -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Today's Leave % by Hostel (${today})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${state.hostels.map((h) => {
+                const st = calcHostelLeaveStats(h, today);
+                return `
+                  <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-900 truncate">${h}</span>
+                      <span class="text-sm font-extrabold ${Number(st.totalPct) > 10 ? 'text-rose-600' : 'text-emerald-700'}">${st.totalPct}%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">${st.total} active employees</p>
+                    <div class="flex items-center gap-2 mt-2 text-[10px] font-semibold">
+                      <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Approved: ${st.approved} (${st.approvedPct}%)</span>
+                      <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700">Silent: ${st.silent} (${st.silentPct}%)</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Red Flag Background Verification Alerts -->
+          ${(() => {
+            const alerts = (state.residentHistory || []).filter((h) => Number(h.is_red_flag) === 1 && Number(h.attempt_count) > 0);
+            if (!alerts.length) return '';
+            return `
+              <div class="bg-rose-50 rounded-2xl border-2 border-rose-500 p-4 shadow-sm space-y-2">
+                <h3 class="text-sm font-extrabold text-rose-900 flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+                  RED FLAG ALERT: Blacklisted Resident Tried to Re-Register (${alerts.length})
+                </h3>
+                <div class="space-y-2">
+                  ${alerts.map((a) => `
+                    <div class="p-3 rounded-xl bg-white border border-rose-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-rose-900">${a.name} (${a.emp_id}) • Phone: <a href="tel:${a.phone}" class="underline">${a.phone}</a></div>
+                        <div class="text-rose-700 mt-0.5">Original Malpractice (${a.exit_date}): <strong>"${a.reason}"</strong></div>
+                        <div class="text-[11px] text-slate-500">Blocked Attempts: <strong>${a.attempt_count}</strong> • Last Attempt: ${a.last_attempt}</div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold shrink-0">BLOCKED</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <!-- Pending Gate Pass Approvals (IN / OUT / Vacate) -->
+          ${(() => {
+            const pendingGP = (state.gatePasses || []).filter((g) => g.status === 'Pending' && (selectedHostelFilter === 'All Hostels' || g.hostel === selectedHostelFilter));
+            if (!pendingGP.length) return '';
+            return `
+              <div class="bg-white rounded-2xl border-2 border-emerald-300 p-4 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-emerald-900 flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    Pending Gate Pass Approvals (${pendingGP.length})
+                  </h3>
+                  <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Weekend / Festival / Return</span>
+                </div>
+                <div class="space-y-2">
+                  ${pendingGP.map((g) => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs">
+                      <div>
+                        <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                          ${g.emp_name} (${g.emp_id}) ${roleBadge(g.emp_role)}
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${g.req_type === 'OUT' ? 'bg-amber-100 text-amber-800' : g.req_type === 'IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">Request: ${g.req_type}</span>
+                        </div>
+                        <p class="text-slate-600 mt-0.5">${g.hostel} • Leave: <strong>${g.leave_date}</strong>${g.return_date ? ` • Expected Return: <strong>${g.return_date}</strong>` : ''} • "${g.reason}"</p>
+                      </div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button type="button" data-gpid="${g.id}" data-gpact="Approved" class="hr-gp-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Approve ${g.req_type}</button>
+                        <button type="button" data-gpid="${g.id}" data-gpact="Rejected" class="hr-gp-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">Reject</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-950">Active Employee &amp; Intern Directory</h3>
+              <p class="text-xs text-emerald-800">Moved to the dedicated <strong>Employees</strong> tab so Monitor stays short and fast.</p>
+            </div>
+            <button type="button" id="goto-employees-tab-btn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0">Open Employees Tab (${getEmployees(selectedHostelFilter).length}) &rarr;</button>
+          </div>
+        `;
+
+        attachHostelFilterHandlers();
+        document.getElementById('add-hostel-btn').addEventListener('click', openAddHostelModal);
+        document.getElementById('add-room-btn').addEventListener('click', openAddRoomModal);
+        document.getElementById('hr-monitor-excel').addEventListener('click', () => {
+          downloadExcel(`HR_Monitor_${selectedHostelFilter.replace(/\s+/g, '_')}`, [
+            { name: 'Employees', rows: buildEmployeeRows(getEmployees(selectedHostelFilter)) },
+            { name: 'Rooms', rows: buildRoomRows(selectedHostelFilter) },
+            { name: 'Shift_Attendance', rows: buildAttendanceRows(selectedHostelFilter, today) },
+          ]);
+        });
+
+        document.querySelectorAll('.hr-gp-btn').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const origText = b.textContent;
+            b.disabled = true;
+            b.textContent = 'Saving…';
+            try {
+              await api('/api/gate-pass', { method: 'PATCH', body: JSON.stringify({ id: b.dataset.gpid, status: b.dataset.gpact, remark: `${b.dataset.gpact} by ${currentUser.name}` }) });
+              showToast(`Gate Pass ${b.dataset.gpact}!`);
+              await refreshState(true, true);
+            } catch (err) {
+              showToast(err.message || 'Could not update Gate Pass.', 'error');
+              b.disabled = false;
+              b.textContent = origText;
+            }
+          });
+        });
+        const gotoEmpBtn = document.getElementById('goto-employees-tab-btn');
+        if (gotoEmpBtn) gotoEmpBtn.addEventListener('click', () => { activeTab = 'employees'; renderApp(); lucide.createIcons(); });
+        const searchInput = document.getElementById('hr-search-emp');
+        if (!searchInput) {
+          // BG history runs after return below when separated
+        }
+        function renderRows(q = '') {
+          const list = getEmployees(selectedHostelFilter).filter((e) => `${e.name} ${e.id} ${e.phone || ""} ${e.hostel} ${e.dept} ${e.shift} ${e.room}`.toLowerCase().includes(q.toLowerCase()));
+          const tbody = document.getElementById('hr-emp-tbody');
+          if (!tbody) return;
+          tbody.innerHTML = list.length ? list.map((e) => `
+            <tr>
+              <td class="py-2.5 pr-3"><div class="font-bold flex items-center gap-1.5">${e.name} ${roleBadge(e.role)}</div><div class="text-[11px] text-slate-500">${e.id}${e.phone && e.phone !== "-" ? ` • <a href="tel:${e.phone}" class="text-emerald-700 font-semibold underline">${e.phone}</a>` : ""}</div></td>
+              <td class="py-2.5 px-3 font-medium">${e.hostel}</td>
+              <td class="py-2.5 px-3"><div class="font-semibold">${e.dept}</div><select data-uid="${e.id}" class="hr-shift-sel mt-0.5 px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold">${SHIFTS.map((s) => `<option value="${s}" ${e.shift === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+              <td class="py-2.5 px-3 font-semibold">${e.room || '-'}</td>
+              <td class="py-2.5 px-3">${statusBadge(e.status)}${(() => {
+      const latestGP = (state.gatePasses || []).find((g) => g.emp_id === e.id && g.status === 'Approved'); const ov = (latestGP && latestGP.req_type === 'OUT' && latestGP.return_date && latestGP.return_date < today && e.status === 'OUT' && !(e.last_update || '').startsWith('Cab Scanned')) ? latestGP : null;
+      return ov ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">Overdue (${ov.return_date})</span>` : '';
+    })()}<div class="text-[10px] text-slate-400">${e.last_update}</div></td>
+              <td class="py-2.5 pl-3 text-right">
+                <div class="inline-flex gap-1">
+                  <button type="button" data-uid="${e.id}" data-st="IN" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold ${e.status === 'IN' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">IN</button>
+                  <button type="button" data-uid="${e.id}" data-st="OUT" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold ${e.status === 'OUT' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700'}">OUT</button>
+                  ${e.status === 'VACATED'
+  ? `<span class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white cursor-not-allowed" title="Already exited — locked to prevent duplicate entry">VACATED</span>`
+  : `<button type="button" data-uid="${e.id}" data-st="VACATED" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">VAC</button>`}
+                  <button type="button" data-uid="${e.id}" data-uname="${e.name}" class="hr-del-btn px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">Del</button>
+                </div>
+              </td>
+            </tr>
+          `).join('') : '<tr><td colspan="6" class="py-6 text-center text-slate-400">No employees found.</td></tr>';
+
+          document.querySelectorAll('.hr-shift-sel').forEach((sel) => {
+            sel.addEventListener('change', async () => {
+              await api('/api/status', { method: 'PATCH', body: JSON.stringify({ id: sel.dataset.uid, shift: sel.value }) });
+              showToast(`Shift updated to ${sel.value}`);
+              await refreshState(true, true);
+            });
+          });
+          document.querySelectorAll('.hr-st-btn').forEach((b) => {
+            b.addEventListener('click', async () => {
+              if (b.dataset.st === 'VACATED') {
+                const emp = state.users.find((u) => u.id === b.dataset.uid);
+                const back = document.getElementById('modal-backdrop');
+                document.getElementById('modal-box').innerHTML = `
+                  <h3 class="text-base font-bold text-slate-900 mb-1">Exit / Vacate Resident</h3>
+                  <p class="text-xs text-slate-500 mb-3">Record exit history for <strong>${emp ? emp.name : b.dataset.uid}</strong> (${b.dataset.uid}) before freeing their bed.</p>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Exit Type</label>
+                      <select id="exit-type-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="Normal Vacate">Normal Vacate</option>
+                        <option value="Resigned">Resigned</option>
+                        <option value="Malpractice">Malpractice (RED FLAG / Block Re-Entry)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Reason (Saved in Background History)</label>
+                      <textarea id="exit-reason-in" rows="2" placeholder="Enter reason (e.g., QR misuse, resigned, completed internship...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" id="ex-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+                      <button type="button" id="ex-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Save &amp; Vacate</button>
+                    </div>
+                  </div>`;
+                back.classList.remove('hidden'); back.classList.add('flex');
+                document.getElementById('ex-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+                document.getElementById('ex-confirm').addEventListener('click', async () => {
+                  const reason = document.getElementById('exit-reason-in').value.trim();
+                  const exitType = document.getElementById('exit-type-sel').value;
+                  if (!reason) { showToast('Please enter a reason', 'error'); return; }
+                  await api('/api/users/exit', { method: 'POST', body: JSON.stringify({ id: b.dataset.uid, exitType, reason }) });
+                  back.classList.add('hidden'); back.classList.remove('flex');
+                  showToast(exitType === 'Malpractice' ? 'Marked Malpractice (Red Flag) & Vacated!' : `Saved (${exitType}) & Vacated`);
+                  await refreshState(true, true);
+                });
+                return;
+              }
+              await api('/api/status', { method: 'PATCH', body: JSON.stringify({ id: b.dataset.uid, status: b.dataset.st }) });
+              showToast(`Updated to ${b.dataset.st}`);
+              await refreshState(true, true);
+            });
+          });
+          document.querySelectorAll('.hr-del-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              const back = document.getElementById('modal-backdrop');
+              document.getElementById('modal-box').innerHTML = `
+                <h3 class="text-base font-bold text-rose-700 mb-1">Delete Resident &amp; Save Reason</h3>
+                <p class="text-xs text-slate-600 mb-3">Remove <strong>${b.dataset.uname}</strong> (${b.dataset.uid}) from active portal and log in Background History.</p>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Exit / Removal Type</label>
+                    <select id="del-type-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                      <option value="Normal Vacate">Normal Vacate / Wrong Entry</option>
+                      <option value="Resigned">Resigned</option>
+                      <option value="Malpractice">Malpractice (RED FLAG / Block Re-Entry)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Reason (Required)</label>
+                    <textarea id="del-reason-in" rows="2" placeholder="Enter reason for deleting..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" id="d-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+                    <button type="button" id="d-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Save Reason &amp; Delete</button>
+                  </div>
+                </div>`;
+              back.classList.remove('hidden'); back.classList.add('flex');
+              document.getElementById('d-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+              document.getElementById('d-confirm').addEventListener('click', async () => {
+                const reason = document.getElementById('del-reason-in').value.trim();
+                const exitType = document.getElementById('del-type-sel').value;
+                if (!reason) { showToast('Please enter a reason', 'error'); return; }
+                await api('/api/users', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.uid, exitType, reason }) });
+                back.classList.add('hidden'); back.classList.remove('flex');
+                showToast(exitType === 'Malpractice' ? 'Saved Malpractice Red Flag & Deleted!' : 'Saved Reason & Deleted');
+                await refreshState(true, true);
+              });
+            });
+          });
+        }
+        renderRows();
+        if (searchInput) searchInput.addEventListener('input', () => renderRows(searchInput.value));
+
+        const bgWrap = document.createElement('div');
+        bgWrap.className = 'bg-white rounded-2xl border border-slate-200 p-4 space-y-3';
+        bgWrap.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Background Verification &amp; Former Resident History</h3>
+              <p class="text-[11px] text-slate-500">Shows today's exits by default — use Day / Month / Year / All to check past records</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${['day','month','year','all'].map((m) => `<button type="button" data-bgmode="${m}" class="bg-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${bgFilterMode === m ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${m === 'day' ? 'Day' : m === 'month' ? 'Month' : m === 'year' ? 'Year' : 'All'}</button>`).join('')}
+              ${bgFilterMode === 'day' ? `<input id="bg-date-val" type="date" value="${bgFilterVal || todayDate()}" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white" />` : ''}
+              ${bgFilterMode === 'month' ? `<input id="bg-date-val" type="month" value="${(bgFilterVal || todayDate()).slice(0,7)}" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white" />` : ''}
+              ${bgFilterMode === 'year' ? `<input id="bg-date-val" type="number" min="2024" max="2035" value="${(bgFilterVal || todayDate()).slice(0,4)}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white" />` : ''}
+              <input id="bg-search-in" type="text" placeholder="Search name, ID, phone..." class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-44 outline-none" />
+            </div>
+          </div>
+          <div id="bg-hist-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        `;
+        main.appendChild(bgWrap);
+        bgWrap.querySelectorAll('.bg-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            bgFilterMode = btn.dataset.bgmode;
+            const td = todayDate();
+            bgFilterVal = bgFilterMode === 'day' ? td : bgFilterMode === 'month' ? td.slice(0, 7) : bgFilterMode === 'year' ? td.slice(0, 4) : '';
+            renderHRMonitor(main);
+            lucide.createIcons();
+          });
+        });
+        const bgDateEl = bgWrap.querySelector('#bg-date-val');
+        if (bgDateEl) {
+          bgDateEl.addEventListener('change', () => {
+            bgFilterVal = bgDateEl.value;
+            renderBgList((document.getElementById('bg-search-in') || {}).value || '');
+          });
+        }
+        function renderBgList(q = '') {
+          const td = todayDate();
+          const fv = bgFilterVal || (bgFilterMode === 'day' ? td : bgFilterMode === 'month' ? td.slice(0, 7) : bgFilterMode === 'year' ? td.slice(0, 4) : '');
+          const hist = (state.residentHistory || []).filter((h) => {
+            const d = (h.exit_date || '').slice(0, 10);
+            if (bgFilterMode === 'day' && fv && d !== fv) return false;
+            if (bgFilterMode === 'month' && fv && !d.startsWith(fv)) return false;
+            if (bgFilterMode === 'year' && fv && !d.startsWith(fv)) return false;
+            return `${h.name} ${h.emp_id} ${h.phone} ${h.exit_type} ${h.reason}`.toLowerCase().includes(q.toLowerCase());
+          });
+          document.getElementById('bg-hist-list').innerHTML = hist.length ? hist.map((h) => `
+            <div class="p-3 rounded-xl border ${Number(h.is_red_flag) === 1 ? 'bg-rose-50/70 border-rose-300' : 'bg-slate-50 border-slate-200'} text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="font-bold flex items-center gap-1.5 flex-wrap">
+                  ${h.name} (${h.emp_id})
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${Number(h.is_red_flag) === 1 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">${h.exit_type}${Number(h.is_red_flag) === 1 ? ' • RED FLAG' : ''}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Phone: <a href="tel:${h.phone}" class="underline font-semibold text-emerald-700">${h.phone}</a> • ${h.hostel} (${h.dept}) • Exit: ${h.exit_date}</div>
+                <div class="text-[11px] text-slate-700 mt-0.5">Reason: <strong>${h.reason}</strong></div>
+              </div>
+              ${Number(h.attempt_count) > 0 ? `<span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-800 shrink-0">${h.attempt_count} Blocked Re-Entry Attempt(s)</span>` : ''}
+            </div>
+          `).join('') : '<p class="text-xs text-slate-400 text-center py-4">No former resident history yet.</p>';
+        }
+        renderBgList();
+        document.getElementById('bg-search-in').addEventListener('input', (e) => renderBgList(e.target.value));
+      }
+
+      function renderRoomsTab(main) {
+        const isHR = currentUser.role === 'hr';
+        const hFilter = isHR ? selectedHostelFilter : currentUser.hostel;
+        const filteredRooms = state.rooms.filter((r) => hFilter === 'All Hostels' || r.hostel === hFilter);
+        const grouped = {};
+        filteredRooms.forEach((r) => {
+          const key = `${r.hostel} — ${r.block}`;
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(r);
+        });
+
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Rooms &amp; Beds — ${hFilter}</h2>
+              <p class="text-xs text-slate-500">Red cards show Full / Over-limit rooms.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${isHR ? '<button type="button" id="r-add-hostel" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Add Hostel</button><button type="button" id="rooms-add-btn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Add Room</button>' : ''}
+              <button type="button" id="rooms-excel-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i data-lucide="download" class="w-4 h-4"></i> Excel</button>
+            </div>
+          </div>
+          ${renderHostelFilterBar()}
+          ${filteredRooms.length ? Object.entries(grouped).map(([title, rooms]) => `
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${title}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${rooms.map((r) => {
+                  const occ = getRoomOccupants(r.hostel, r.room_name);
+                  const totalCap = r.base_capacity + (r.extra_beds || 0);
+                  const isAtBaseOrFull = occ.length >= r.base_capacity;
+                  const isHardFull = occ.length >= totalCap;
+                  return `
+                    <div class="p-3.5 rounded-2xl border-2 ${isAtBaseOrFull ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2.5">
+                      <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+                          <div><span class="font-bold text-sm">${r.room_name}</span><span class="block text-[10px] text-slate-500">Limit: ${r.base_capacity}${r.extra_beds ? ` + ${r.extra_beds} Extra` : ''}</span></div>
+                          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isAtBaseOrFull ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${occ.length}/${totalCap} ${isHardFull ? 'FULL' : isAtBaseOrFull ? 'OVER' : ''}</span>
+                        </div>
+                        <div class="space-y-1 max-h-40 overflow-y-auto">
+                          ${occ.length ? occ.map((m) => `<div class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-1"><div class="min-w-0"><p class="text-[11px] font-bold truncate">${m.name}</p><p class="text-[10px] text-slate-500 truncate">${m.dept} • ${m.shift}</p></div>${statusBadge(m.status)}</div>`).join('') : '<p class="text-[11px] text-slate-400 italic py-2 text-center">Empty</p>'}
+                        </div>
+                      </div>
+                      ${isHR ? `<div class="flex items-center justify-between pt-1 border-t border-slate-100 gap-1"><span class="text-[10px] text-slate-500">${Math.max(0, totalCap - occ.length)} free</span><div class="flex items-center gap-1"><button type="button" data-rid="${r.id}" class="add-extra-bed-btn px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-bold">+1 Bed</button><button type="button" data-rid="${r.id}" data-rname="${r.room_name}" class="del-room-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold hover:bg-rose-100" title="Delete Room">Del</button></div></div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('') : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-bold text-slate-700">No rooms added for ${hFilter} yet</p></div>`}
+        `;
+        attachHostelFilterHandlers();
+        const ah = document.getElementById('r-add-hostel'); if (ah) ah.addEventListener('click', openAddHostelModal);
+        const ar = document.getElementById('rooms-add-btn'); if (ar) ar.addEventListener('click', openAddRoomModal);
+        document.querySelectorAll('.add-extra-bed-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await api('/api/rooms/extra-bed', { method: 'PATCH', body: JSON.stringify({ roomId: btn.dataset.rid, delta: 1 }) });
+            showToast('Added +1 manual bed');
+            await refreshState(true, true);
+          });
+        });
+        document.querySelectorAll('.del-room-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const back = document.getElementById('modal-backdrop');
+            document.getElementById('modal-box').innerHTML = `
+              <h3 class="text-base font-bold text-rose-700 mb-2">Delete Room ${btn.dataset.rname}?</h3>
+              <p class="text-xs text-slate-600 mb-4">This removes <strong>${btn.dataset.rname}</strong> permanently (only allowed if 0 active residents are assigned).</p>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="dr-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+                <button type="button" id="dr-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Delete Room</button>
+              </div>`;
+            back.classList.remove('hidden'); back.classList.add('flex');
+            document.getElementById('dr-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+            document.getElementById('dr-confirm').addEventListener('click', async () => {
+              try {
+                await api('/api/rooms', { method: 'DELETE', body: JSON.stringify({ id: btn.dataset.rid }) });
+                back.classList.add('hidden'); back.classList.remove('flex');
+                showToast(`Deleted ${btn.dataset.rname}`);
+                await refreshState(true, true);
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            });
+          });
+        });
+        document.getElementById('rooms-excel-btn').addEventListener('click', () => downloadExcel(`Rooms_${hFilter.replace(/\s+/g, '_')}`, [{ name: 'Rooms', rows: buildRoomRows(hFilter) }]));
+      }
+
+      // CAB QR BOARDING + AUTO DEPT REPORT + LEAVE / UNINFORMED LEAVE TABS
+      function renderAttendanceTab(main) {
+        const isHR = currentUser.role === 'hr';
+        if (qrScanner) {
+          try { qrScanner.stop().catch(() => {}); } catch (e) {}
+          qrScanner = null;
+        }
+
+        if (!isHR) {
+          const me = currentUser;
+          const today = todayDate();
+          const eff = getEffectiveAttStatus(me, today);
+          const myHistory = state.attendance.filter((a) => a.emp_id === me.id);
+          const displayStatus = eff.status === 'Unmarked (Silent?)' ? 'Not Scanned Yet' : eff.status;
+
+          main.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div><h2 class="text-xl font-bold">Cab QR Boarding Scan</h2><p class="text-xs text-slate-500">Scan HR's Cab QR code before entering the cab to industry</p></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">Today (${today}) • ${me.dept}</p>
+                  <p class="text-lg font-extrabold mt-0.5 ${displayStatus === 'Present' ? 'text-emerald-600' : displayStatus === 'Silent Leave' ? 'text-rose-600' : 'text-amber-600'}">
+                    ${displayStatus === 'Present' ? 'Cab Boarded (Going to ' + me.dept + ')' : displayStatus}
+                  </p>
+                  ${(displayStatus === 'Silent Leave' || displayStatus === 'Approved Leave') ? '<p class="text-[11px] font-semibold text-emerald-700 mt-0.5">Coming in for another shift? Select your shift below &amp; scan Cab QR to mark Present.</p>' : ''}
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">${eff.shift}</span>
+              </div>
+
+              ${displayStatus !== 'Present' ? `
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-emerald-800 uppercase mb-1">1. Check / Select Today's Shift Before Scanning</label>
+                    <select id="emp-scan-shift" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs font-bold text-slate-900">
+                      ${SHIFTS.map((s) => `<option value="${s}" ${eff.shift === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <button type="button" id="open-cam-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="camera" class="w-4 h-4"></i> 2. Open Camera &amp; Scan Cab QR
+                  </button>
+                  <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200 hidden"></div>
+                  <p class="text-[11px] text-slate-500 text-center">Point your phone camera at the HR / Cab QR code to mark Present &amp; OUT automatically.</p>
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i> Your cab boarding for ${today} is verified!
+                </div>
+              `}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold mb-2">My Cab Scan &amp; Attendance History</h3>
+              <div class="space-y-2">
+                ${myHistory.length ? myHistory.slice(0, 15).map((h) => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                    <div><span class="font-bold">${h.att_date}</span> <span class="text-slate-500">• ${h.shift}</span></div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${h.att_status === 'Present' ? 'bg-emerald-100 text-emerald-800' : h.att_status === 'Silent Leave' ? 'bg-rose-100 text-rose-800' : 'bg-indigo-100 text-indigo-800'}">${h.att_status === 'Present' ? 'Cab Scanned' : h.att_status}</span>
+                  </div>
+                `).join('') : '<p class="text-xs text-slate-400 text-center py-4">No scan records yet.</p>'}
+              </div>
+            </div>
+          `;
+
+          const camBtn = document.getElementById('open-cam-btn');
+          if (camBtn) {
+            camBtn.addEventListener('click', async () => {
+              const readerEl = document.getElementById('qr-reader');
+              readerEl.classList.remove('hidden');
+              if (!window.Html5Qrcode) {
+                showToast('QR Scanner library loading—try again in 2 seconds.', 'warning');
+                return;
+              }
+              try {
+                qrScanner = new Html5Qrcode('qr-reader');
+                await qrScanner.start(
+                  { facingMode: 'environment' },
+                  { fps: 10, qrbox: { width: 220, height: 220 } },
+                  async (decodedText) => {
+                    if (!decodedText.startsWith('TEXMO-CAB|')) {
+                      showToast('Invalid QR code. Scan the official Cab QR!', 'error');
+                      return;
+                    }
+                    const parts = decodedText.split('|');
+                    const qrDate = parts[1];
+                    const qrShift = parts[2] || me.shift;
+                    const qrCab = parts.length >= 5 ? parts[3] : 'Cab 1';
+                    const qrToken = parts.length >= 5 ? parts[4] : (parts[3] || '');
+                    const chosenShift = document.getElementById('emp-scan-shift')?.value || eff.shift;
+                    if (qrDate !== today) {
+                      showToast(`Expired QR (${qrDate}). Scan today's QR!`, 'error');
+                      return;
+                    }
+                    if (qrShift !== chosenShift) {
+                      showToast(`Shift mismatch! Selected ${chosenShift}, but QR is for ${qrShift}. Change shift above & scan again.`, 'error');
+                      return;
+                    }
+                    await qrScanner.stop().catch(() => {});
+                    qrScanner = null;
+                    try {
+                      await api('/api/attendance', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          attDate: today, hostel: me.hostel, empId: me.id, empName: me.name,
+                          dept: me.dept, shift: qrShift, cabNo: qrCab, attStatus: 'Present', markedBy: 'Cab QR Scan', qrToken,
+                        }),
+                      });
+                    } catch (err) {
+                      showToast(err.message, 'error');
+                      return;
+                    }
+                    showToast(`Cab QR Verified! Going to ${me.dept}`);
+                    await refreshState(true, true);
+                  }
+                );
+              } catch (err) {
+                showToast('Camera permission denied or unavailable.', 'error');
+              }
+            });
+          }
+          return;
+        }
+
+        // HR: CAB QR GENERATOR + AUTO DEPT REPORT (PDN, PDN2, PDN3, MDN) + 3 SUB-TABS
+        const allActive = getOccupied(selectedHostelFilter);
+        const shiftFiltered = allActive.filter((e) => {
+          const eff = getEffectiveAttStatus(e, attDateFilter);
+          return attShiftFilter === 'All Shifts' || eff.shift === attShiftFilter;
+        });
+
+        const goingList = shiftFiltered.filter((e) => getEffectiveAttStatus(e, attDateFilter).status === 'Present');
+        const approvedLeaveList = shiftFiltered.filter((e) => getEffectiveAttStatus(e, attDateFilter).status === 'Approved Leave');
+        const uninformedList = shiftFiltered.filter((e) => {
+          const st = getEffectiveAttStatus(e, attDateFilter).status;
+          return st === 'Silent Leave' || st === 'Unmarked (Silent?)';
+        });
+        const unmarkedOnly = shiftFiltered.filter((e) => getEffectiveAttStatus(e, attDateFilter).status === 'Unmarked (Silent?)');
+
+        const deptCounts = { PDN: 0, PDN2: 0, PDN3: 0, MDN: 0 };
+        goingList.forEach((e) => { if (deptCounts.hasOwnProperty(e.dept)) deptCounts[e.dept]++; });
+
+        const qrShift = attShiftFilter === 'All Shifts' ? '7.30 to 4.00' : attShiftFilter;
+        const qrPayload = `TEXMO-CAB|${attDateFilter}|${qrShift}|V1`;
+
+        const activeSubList = attSubTab === 'industry' ? goingList : attSubTab === 'leave' ? approvedLeaveList : uninformedList;
+
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Cab QR &amp; Industry Report</h2>
+              <p class="text-xs text-slate-500">Employees scan Cab QR before boarding • Auto-calculates PDN, PDN2, PDN3 &amp; MDN</p>
+            </div>
+            <button type="button" id="att-excel-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+              <i data-lucide="download" class="w-4 h-4"></i> Final Report Excel
+            </button>
+          </div>
+
+          ${renderHostelFilterBar()}
+
+          <!-- QR Code Display + Dept Auto-Calculation -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center text-center space-y-2">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">Live Cab QR Code</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${qrShift}</span>
+              </div>
+              <div class="w-full grid grid-cols-2 gap-1.5 text-left">
+                <select id="qr-cab-sel" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-semibold bg-white">
+                  ${['Cab 1', 'Cab 2', 'Cab 3', 'Cab 4', 'Cab 5', 'Custom'].map((c) => `<option value="${c}" ${qrCabFilter === c || (!['Cab 1','Cab 2','Cab 3','Cab 4','Cab 5'].includes(qrCabFilter) && c === 'Custom') ? 'selected' : ''}>${c === 'Custom' ? 'Vehicle No...' : c}</option>`).join('')}
+                </select>
+                <input id="qr-cab-custom" type="text" value="${!['Cab 1','Cab 2','Cab 3','Cab 4','Cab 5'].includes(qrCabFilter) ? qrCabFilter : ''}" placeholder="e.g. TN-37-AB-1234" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] ${!['Cab 1','Cab 2','Cab 3','Cab 4','Cab 5'].includes(qrCabFilter) ? '' : 'hidden'}" />
+              </div>
+              <div id="hr-qr-box" class="p-3 bg-white border border-slate-200 rounded-xl"></div>
+              <p class="text-[11px] font-bold text-emerald-700">Cab: <strong>${qrCabFilter}</strong> • Refreshes in <span id="qr-countdown">30</span>s</p>
+              <p class="text-[10px] text-slate-500">Date: <strong>${attDateFilter}</strong> • Old screenshots expire automatically</p>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Auto-Calculated Going to Industry (${goingList.length} Total)</h3>
+                <div class="flex flex-wrap gap-2">
+                  <input id="att-date-in" type="date" value="${attDateFilter}" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                  <select id="att-shift-sel" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="All Shifts" ${attShiftFilter === 'All Shifts' ? 'selected' : ''}>All Shifts</option>
+                    ${SHIFTS.map((s) => `<option value="${s}" ${attShiftFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><p class="text-[11px] font-bold text-indigo-700">PDN</p><p class="text-2xl font-extrabold text-indigo-950">${deptCounts.PDN}</p></div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-[11px] font-bold text-emerald-700">PDN2</p><p class="text-2xl font-extrabold text-emerald-950">${deptCounts.PDN2}</p></div>
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><p class="text-[11px] font-bold text-sky-700">PDN3</p><p class="text-2xl font-extrabold text-sky-950">${deptCounts.PDN3}</p></div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><p class="text-[11px] font-bold text-amber-700">MDN</p><p class="text-2xl font-extrabold text-amber-950">${deptCounts.MDN}</p></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                <div class="flex gap-3">
+                  <span class="font-semibold text-emerald-700">Cab Scanned: ${goingList.length}</span>
+                  <span class="font-semibold text-indigo-700">Approved Leave: ${approvedLeaveList.length}</span>
+                  <span class="font-semibold text-rose-700">Uninformed Leave: ${uninformedList.length}</span>
+                </div>
+                ${unmarkedOnly.length ? `<button type="button" id="bulk-silent-btn" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Confirm ${unmarkedOnly.length} Uninformed Leave</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Sub-Tabs: Going to Industry | Approved Leave | Uninformed Leave -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button type="button" data-sub="industry" class="att-sub-btn px-4 py-2 rounded-xl text-xs font-bold border ${attSubTab === 'industry' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'}">Going to Industry (${goingList.length})</button>
+            <button type="button" data-sub="leave" class="att-sub-btn px-4 py-2 rounded-xl text-xs font-bold border ${attSubTab === 'leave' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'}">Approved Leave (${approvedLeaveList.length})</button>
+            <button type="button" data-sub="uninformed" class="att-sub-btn px-4 py-2 rounded-xl text-xs font-bold border ${attSubTab === 'uninformed' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200'}">Uninformed Leave (${uninformedList.length})</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]"><th class="py-2 pr-3">Employee</th><th class="py-2 px-3">Hostel</th><th class="py-2 px-3">Dept</th><th class="py-2 px-3">Shift</th><th class="py-2 px-3">Status</th><th class="py-2 pl-3 text-right">HR Override</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${activeSubList.length ? activeSubList.map((e) => {
+                  const eff = getEffectiveAttStatus(e, attDateFilter);
+                  const badgeCls = eff.status === 'Present' ? 'bg-emerald-100 text-emerald-800'
+                    : eff.status === 'Approved Leave' ? 'bg-indigo-100 text-indigo-800'
+                    : eff.status === 'Silent Leave' ? 'bg-rose-100 text-rose-800'
+                    : 'bg-amber-100 text-amber-800';
+                  return `
+                    <tr>
+                      <td class="py-2.5 pr-3"><div class="font-bold">${e.name}</div><div class="text-[11px] text-slate-500">${e.id}${e.phone && e.phone !== "-" ? ` • <a href="tel:${e.phone}" class="text-emerald-700 font-semibold underline">${e.phone}</a>` : ""}</div></td>
+                      <td class="py-2.5 px-3">${e.hostel}</td>
+                      <td class="py-2.5 px-3 font-bold">${e.dept}</td>
+                      <td class="py-2.5 px-3">${eff.shift}</td>
+                      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${eff.status === 'Present' ? 'Cab Scanned' : eff.status}</span></td>
+                      <td class="py-2.5 pl-3 text-right">
+                        <div class="inline-flex gap-1">
+                          <button type="button" data-eid="${e.id}" data-st="Present" class="att-mark-btn px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">Present</button>
+                          <button type="button" data-eid="${e.id}" data-st="Silent Leave" class="att-mark-btn px-2 py-1 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">Uninformed</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="6" class="py-6 text-center text-slate-400">No employees in this tab.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        // Live Auto-Rotating 30s QR Code
+        if (qrTimer) clearInterval(qrTimer);
+        async function loadLiveQr() {
+          const qrBox = document.getElementById('hr-qr-box');
+          const cdEl = document.getElementById('qr-countdown');
+          if (!qrBox || !window.QRCode) return;
+          try {
+            const res = await api(`/api/qr-token?date=${encodeURIComponent(attDateFilter)}&shift=${encodeURIComponent(qrShift)}&cab=${encodeURIComponent(qrCabFilter)}`);
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, { text: res.payload, width: 140, height: 140, colorDark: '#0f172a', colorLight: '#ffffff' });
+            let left = res.secondsLeft || 30;
+            if (cdEl) cdEl.textContent = left;
+            if (qrTimer) clearInterval(qrTimer);
+            qrTimer = setInterval(() => {
+              left--;
+              if (cdEl) cdEl.textContent = Math.max(0, left);
+              if (left <= 0) { clearInterval(qrTimer); loadLiveQr(); }
+            }, 1000);
+          } catch (e) {}
+        }
+        loadLiveQr();
+        const cabSel = document.getElementById('qr-cab-sel');
+        const cabCustom = document.getElementById('qr-cab-custom');
+        if (cabSel) {
+          cabSel.addEventListener('change', () => {
+            if (cabSel.value === 'Custom') {
+              cabCustom.classList.remove('hidden');
+              cabCustom.focus();
+            } else {
+              cabCustom.classList.add('hidden');
+              qrCabFilter = cabSel.value;
+              renderApp();
+            }
+          });
+        }
+        if (cabCustom) {
+          cabCustom.addEventListener('change', () => {
+            const v = cabCustom.value.trim();
+            if (v) { qrCabFilter = v; renderApp(); }
+          });
+        }
+
+        attachHostelFilterHandlers();
+        document.querySelectorAll('.att-sub-btn').forEach((b) => {
+          b.addEventListener('click', () => { attSubTab = b.dataset.sub; renderApp(); });
+        });
+        document.getElementById('att-date-in').addEventListener('change', (e) => { attDateFilter = e.target.value; renderApp(); });
+        document.getElementById('att-shift-sel').addEventListener('change', (e) => { attShiftFilter = e.target.value; renderApp(); });
+        document.getElementById('att-excel-btn').addEventListener('click', () => {
+          downloadExcel(`Cab_Industry_Report_${attDateFilter}`, [
+            { name: 'Dept_Summary', rows: [
+              { Department: 'PDN', 'Going to Industry': deptCounts.PDN },
+              { Department: 'PDN2', 'Going to Industry': deptCounts.PDN2 },
+              { Department: 'PDN3', 'Going to Industry': deptCounts.PDN3 },
+              { Department: 'MDN', 'Going to Industry': deptCounts.MDN },
+              { Department: 'TOTAL', 'Going to Industry': goingList.length },
+            ]},
+            { name: 'Going_To_Industry', rows: buildEmployeeRows(goingList) },
+            { name: 'Approved_Leave', rows: buildEmployeeRows(approvedLeaveList) },
+            { name: 'Uninformed_Leave', rows: buildEmployeeRows(uninformedList) },
+          ]);
+        });
+        document.querySelectorAll('.att-mark-btn').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const emp = state.users.find((u) => u.id === b.dataset.eid);
+            if (!emp) return;
+            await api('/api/attendance', {
+              method: 'POST',
+              body: JSON.stringify({ attDate: attDateFilter, hostel: emp.hostel, empId: emp.id, empName: emp.name, dept: emp.dept, shift: emp.shift, attStatus: b.dataset.st, markedBy: currentUser.name }),
+            });
+            showToast(`${emp.name}: ${b.dataset.st}`);
+            await refreshState(true, true);
+          });
+        });
+        const bulkBtn = document.getElementById('bulk-silent-btn');
+        if (bulkBtn) {
+          bulkBtn.addEventListener('click', async () => {
+            await api('/api/attendance/bulk-silent', {
+              method: 'POST',
+              body: JSON.stringify({
+                attDate: attDateFilter, markedBy: currentUser.name,
+                records: unmarkedOnly.map((e) => ({ hostel: e.hostel, empId: e.id, empName: e.name, dept: e.dept, shift: e.shift })),
+              }),
+            });
+            showToast(`Marked ${unmarkedOnly.length} as Uninformed Leave`);
+            await refreshState(true, true);
+          });
+        }
+      }
+
+      function renderEmployeeDashboard(main) {
+        const me = currentUser;
+        const myLeaves = state.leaves.filter((l) => l.emp_id === me.id);
+        const myGatePasses = (state.gatePasses || []).filter((g) => g.emp_id === me.id);
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h2 class="text-xl font-bold text-slate-900">Welcome, ${me.name}</h2><p class="text-xs text-slate-500">${roleLabel(me.role)} • ${me.hostel} • ${me.id} • ${me.dept} • ${me.shift}</p></div>
+            <button type="button" id="emp-dash-excel" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"><i data-lucide="download" class="w-4 h-4"></i> Download My Excel</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold text-emerald-700 uppercase">My Hostel Status (HR Controlled)</p>
+                <div class="flex items-center gap-3 mt-1.5">${statusBadge(me.status)}<span class="text-xs text-slate-500">Updated: ${me.last_update}</span></div>
+                <p class="text-xs text-slate-600 mt-2">Hostel: <strong>${me.hostel}</strong> • Room: <strong>${me.room || '-'}</strong></p>
+              </div>
+              <div class="text-xs bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-emerald-900 max-w-xs">
+                <strong>Gate Pass Policy:</strong> Daily work <strong>Cab Scan</strong> sets you <code>OUT</code> for your shift and <strong>automatically returns you to <code>IN</code></strong> after shift ends. Weekend or festival <code>OUT</code> requires <strong>HR Approval</strong>.
+              </div>
+            </div>
+          </div>
+
+          <form id="gp-request-form" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Request Hostel Gate Pass (IN / OUT / Vacate)</h3>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Needs HR Approval</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Request Type</label>
+                <select id="gp-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="OUT">OUT (Weekend / Festival / Home)</option>
+                  <option value="IN">IN (Returned to Hostel)</option>
+                  <option value="VACATED">VACATED (Leaving Hostel)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date</label>
+                <input id="gp-leave-date" type="date" value="${todayDate()}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div id="gp-return-wrap">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Expected Return Date</label>
+                <input id="gp-return-date" type="date" value="${todayDate()}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+            </div>
+            <input id="gp-reason" type="text" placeholder="Reason (e.g., Going home for weekend / festival, returning on Monday...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Send Gate Pass Request to HR</button>
+          </form>
+
+          ${(() => {
+            const approvedGp = myGatePasses.find((g) => g.status === 'Approved');
+            if (!approvedGp) return '';
+            return `
+            <div class="bg-white rounded-2xl border-2 border-dashed border-slate-900 p-5 max-w-md mx-auto shadow-md font-mono text-slate-900 space-y-3">
+              <div class="text-center border-b-2 border-dashed border-slate-400 pb-3">
+                <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-800">TEXMO INDUSTRIES</p>
+                <h3 class="text-xl font-black tracking-tight mt-0.5">OFFICIAL GATE PASS</h3>
+                <p class="text-xs font-bold mt-1 bg-emerald-700 text-white inline-block px-3 py-0.5 rounded-full">✓ APPROVED BY HR</p>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between gap-2"><span class="text-slate-500">PASS ID:</span><strong class="text-right">${approvedGp.id}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">NAME:</span><strong class="text-right text-base">${me.name}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">EMP ID:</span><strong class="text-right">${me.id}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">HOSTEL:</span><strong class="text-right">${me.hostel}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">ROOM:</span><strong class="text-right">${me.room || '-'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">TYPE:</span><strong class="text-right text-base text-emerald-800">${approvedGp.req_type}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">DATE:</span><strong class="text-right">${approvedGp.leave_date}</strong></div>
+                ${approvedGp.return_date ? `<div class="flex justify-between gap-2"><span class="text-slate-500">RETURN:</span><strong class="text-right text-base text-rose-700">${approvedGp.return_date}</strong></div>` : ''}
+                <div class="pt-2 border-t border-dashed border-slate-300 text-xs">
+                  <span class="text-slate-500">REASON:</span> <strong>${approvedGp.reason}</strong>
+                </div>
+              </div>
+              <div class="text-center border-t-2 border-dashed border-slate-400 pt-2.5 text-[11px] font-bold text-slate-600">
+                SHOW THIS SCREEN TO HOSTEL WATCHMAN
+              </div>
+            </div>`;
+          })()}
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">My Gate Pass Requests</h3>
+            ${myGatePasses.length ? myGatePasses.map((g) => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${g.req_type === 'OUT' ? 'bg-amber-100 text-amber-800' : g.req_type === 'IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-800'}">${g.req_type}</span>
+                  <strong class="ml-1">${g.leave_date}</strong>${g.return_date ? ` → Return: <strong>${g.return_date}</strong>` : ''}
+                  <p class="text-slate-600 mt-1">${g.reason}${g.remark ? ` • <em>${g.remark}</em>` : ''}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold self-start sm:self-center ${g.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : g.status === 'Rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${g.status}</span>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400 text-center py-4">No gate pass requests yet.</p>'}
+          </div>
+        `;
+        const gpType = document.getElementById('gp-type');
+        const gpRetWrap = document.getElementById('gp-return-wrap');
+        gpType.addEventListener('change', () => {
+          gpRetWrap.classList.toggle('hidden', gpType.value !== 'OUT');
+        });
+        document.getElementById('gp-request-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const reason = document.getElementById('gp-reason').value.trim();
+          if (!reason) { showToast('Enter a reason for your request', 'error'); return; }
+          await api('/api/gate-pass', {
+            method: 'POST',
+            body: JSON.stringify({
+              hostel: me.hostel, empId: me.id, empName: me.name, empRole: me.role, dept: me.dept,
+              reqType: gpType.value, leaveDate: document.getElementById('gp-leave-date').value,
+              returnDate: gpType.value === 'OUT' ? document.getElementById('gp-return-date').value : '',
+              reason,
+            }),
+          });
+          showToast('Gate Pass request sent to HR!');
+          await refreshState(true, true);
+        });
+        document.getElementById('emp-dash-excel').addEventListener('click', () => {
+          downloadExcel(`Resident_${me.id}`, [{ name: 'Profile', rows: buildEmployeeRows([me]) }, { name: 'Leaves', rows: buildLeaveRows(myLeaves) }]);
+        });
+      }
+
+      function isWithin24h(ts) {
+        if (!ts) return false;
+        const d = new Date(ts.includes('T') ? ts : ts.replace(' ', 'T') + 'Z');
+        if (isNaN(d.getTime())) return false;
+        return (Date.now() - d.getTime()) <= 24 * 3600 * 1000;
+      }
+
+      function renderLeavesTab(main) {
+        const isHR = currentUser.role === 'hr';
+        const today = todayDate();
+        const baseList = isHR
+          ? state.leaves.filter((l) => selectedHostelFilter === 'All Hostels' || l.hostel === selectedHostelFilter)
+          : state.leaves.filter((l) => l.emp_id === currentUser.id);
+        const pendingList = baseList.filter((l) => l.status === 'Pending');
+        const approvedTodayList = baseList.filter((l) => l.status === 'Approved' && (isWithin24h(l.approved_at) || (l.from_date <= today && l.to_date >= today)));
+        const list = !isHR ? baseList : (leaveSubTab === 'pending' ? pendingList : leaveSubTab === 'approved-today' ? approvedTodayList : baseList);
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h2 class="text-xl font-bold">${isHR ? 'Leave Approvals' : 'My Leave Requests'}</h2><p class="text-xs text-slate-500">${isHR ? 'Approved Today clears after 24 hours; full monthly record stays in History & Excel.' : 'Track pending and approved leave requests.'}</p></div>
+            <button type="button" id="leaves-excel-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i data-lucide="download" class="w-4 h-4"></i> Download Leaves Excel</button>
+          </div>
+          ${renderHostelFilterBar()}
+          ${isHR ? `
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-lvtab="pending" class="lv-subtab-btn px-4 py-2 rounded-xl text-xs font-bold transition ${leaveSubTab === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">Pending (${pendingList.length})</button>
+              <button type="button" data-lvtab="approved-today" class="lv-subtab-btn px-4 py-2 rounded-xl text-xs font-bold transition ${leaveSubTab === 'approved-today' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">Approved Today — 24h (${approvedTodayList.length})</button>
+              <button type="button" data-lvtab="history" class="lv-subtab-btn px-4 py-2 rounded-xl text-xs font-bold transition ${leaveSubTab === 'history' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">Monthly History (${baseList.length})</button>
+            </div>
+          ` : ''}
+          ${!isHR ? `
+            <form id="leave-form" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-bold">Request Leave Permission</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <select id="lv-type" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"><option value="Home Visit">Home Visit</option><option value="Medical">Medical</option><option value="Personal">Personal</option><option value="Emergency">Emergency</option></select>
+                <input id="lv-from" type="date" value="${todayDate()}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input id="lv-to" type="date" value="${todayDate()}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <input id="lv-reason" type="text" placeholder="Reason for leave..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Submit Request</button>
+            </form>
+          ` : ''}
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            ${list.length ? list.map((l) => `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold">${l.emp_name} (${l.emp_id})</span><span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">${l.hostel}</span><span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${l.leave_type}</span>${leaveBadge(l.status)}</div>
+                  <p class="text-xs text-slate-700 mt-1">${l.reason}</p>
+                  <p class="text-[11px] text-slate-500">${l.from_date} → ${l.to_date} ${l.remark ? `• ${l.remark}` : ''}</p>
+                </div>
+                ${isHR && l.status === 'Pending' ? `<div class="flex gap-2"><button type="button" data-lid="${l.id}" data-act="Approved" class="lv-act-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve</button><button type="button" data-lid="${l.id}" data-act="Rejected" class="lv-act-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Reject</button></div>` : ''}
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400 text-center py-6">No leave requests yet.</p>'}
+          </div>
+        `;
+        attachHostelFilterHandlers();
+        document.querySelectorAll('.lv-subtab-btn').forEach((b) => b.addEventListener('click', () => {
+          leaveSubTab = b.dataset.lvtab;
+          renderLeavesTab(main);
+          lucide.createIcons();
+        }));
+        document.getElementById('leaves-excel-btn').addEventListener('click', () => downloadExcel('Texmo_Leaves', [{ name: 'Leaves', rows: buildLeaveRows(list) }]));
+        const f = document.getElementById('leave-form');
+        if (f) {
+          f.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const reason = document.getElementById('lv-reason').value.trim();
+            if (!reason) { showToast('Enter a reason', 'error'); return; }
+            await api('/api/leaves', { method: 'POST', body: JSON.stringify({ hostel: currentUser.hostel, empId: currentUser.id, empName: currentUser.name, dept: currentUser.dept, leaveType: document.getElementById('lv-type').value, fromDate: document.getElementById('lv-from').value, toDate: document.getElementById('lv-to').value, reason }) });
+            showToast('Leave submitted!');
+            await refreshState(true, true);
+          });
+        }
+        document.querySelectorAll('.lv-act-btn').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await api('/api/leaves', { method: 'PATCH', body: JSON.stringify({ id: b.dataset.lid, status: b.dataset.act, remark: `${b.dataset.act} by ${currentUser.name}` }) });
+            showToast(`Leave ${b.dataset.act}`);
+            await refreshState(true, true);
+          });
+        });
+      }
+
+      function renderCommTab(main) {
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h2 class="text-xl font-bold">HR &amp; Employee Communication Hub</h2><p class="text-xs font-medium text-emerald-800">Live feed shows last 24 hours only (older messages stay in Excel archive)</p></div>
+            <button type="button" id="comm-excel-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i data-lucide="download" class="w-4 h-4"></i> Download Comm Excel</button>
+          </div>
+          <form id="comm-form" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="msg-cat" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"><option value="Emergency">Emergency Message</option><option value="Feedback">Feedback / Issue</option><option value="Notice">General Notice</option></select>
+              <input id="msg-title" type="text" placeholder="Subject / Title" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <textarea id="msg-body" rows="2" placeholder="Write message for HR and Employees..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Send Message</button>
+          </form>
+          <div class="space-y-3">
+            ${(() => { const recentMsgs = state.messages.filter((m) => isWithin24h(m.created_at)); return recentMsgs.length ? recentMsgs.map((m) => `
+              <div class="p-4 rounded-2xl border ${m.category === 'Emergency' ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'}">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-2 flex-wrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${m.category === 'Emergency' ? 'bg-rose-600 text-white' : 'bg-indigo-100 text-indigo-800'}">${m.category}</span><span class="text-xs font-bold">${m.sender_name}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${m.hostel}</span></div>
+                  <span class="text-[11px] text-slate-400">${m.created_at}</span>
+                </div>
+                <h4 class="text-sm font-bold">${m.title}</h4>
+                <p class="text-xs text-slate-700 mt-0.5">${m.body}</p>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400 text-center py-6">No messages in the last 24 hours.</p>'; })()}
+          </div>
+        `;
+        document.getElementById('comm-excel-btn').addEventListener('click', () => downloadExcel('Texmo_Comm', [{ name: 'Messages', rows: buildMessageRows(state.messages) }]));
+        document.getElementById('comm-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = document.getElementById('msg-title').value.trim();
+          const body = document.getElementById('msg-body').value.trim();
+          if (!title || !body) { showToast('Enter title and message', 'error'); return; }
+          await api('/api/messages', { method: 'POST', body: JSON.stringify({ hostel: currentUser.role === 'hr' ? 'All Hostels' : currentUser.hostel, senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.role, category: document.getElementById('msg-cat').value, title, body }) });
+          showToast('Message sent!');
+          await refreshState(true, true);
+        });
+      }
+
+      const filterByHostel = (list) => (selectedHostelFilter === 'All Hostels' ? list : (list || []).filter((x) => x.hostel === selectedHostelFilter));
+
+      function renderReportsTab(main) {
+        const users = filterByHostel(state.users.filter((u) => u.role !== 'hr'));
+        const attAll = filterByHostel(state.attendance);
+        const leavesAll = filterByHostel(state.leaves);
+        const msgsAll = state.messages.filter((m) => selectedHostelFilter === 'All Hostels' || m.hostel === 'All Hostels' || m.hostel === selectedHostelFilter);
+
+        const mAtt = attAll.filter((a) => (a.att_date || '').startsWith(reportMonth));
+        const mLeaves = leavesAll.filter((l) => (l.from_date || '').startsWith(reportMonth) || (l.to_date || '').startsWith(reportMonth));
+        const mMsgs = msgsAll.filter((m) => (m.created_at || '').startsWith(reportMonth));
+
+        const mPresent = mAtt.filter((a) => a.att_status === 'Present');
+        const mLeaveAtt = mAtt.filter((a) => a.att_status === 'Silent Leave');
+        const mApprovedLeaves = mLeaves.filter((l) => l.status === 'Approved');
+
+        const yAtt = attAll.filter((a) => (a.att_date || '').startsWith(reportYear));
+        const yLeaves = leavesAll.filter((l) => (l.from_date || '').startsWith(reportYear) || (l.to_date || '').startsWith(reportYear));
+        const yPresent = yAtt.filter((a) => a.att_status === 'Present');
+        const yApprovedLeaves = yLeaves.filter((l) => l.status === 'Approved');
+
+        const monthsOfYear = Array.from({ length: 12 }, (_, idx) => {
+          const mm = String(idx + 1).padStart(2, '0');
+          const ym = `${reportYear}-${mm}`;
+          const ma = yAtt.filter((a) => (a.att_date || '').startsWith(ym));
+          const ml = yLeaves.filter((l) => (l.from_date || '').startsWith(ym));
+          return {
+            Month: ym,
+            Present_Scans: ma.filter((a) => a.att_status === 'Present').length,
+            Leave_Marks: ma.filter((a) => a.att_status === 'Silent Leave').length,
+            Approved_Leaves: ml.filter((l) => l.status === 'Approved').length,
+            Pending_Leaves: ml.filter((l) => l.status === 'Pending').length,
+          };
+        });
+
+        const hostelSummaryRows = state.hostels
+          .filter((h) => selectedHostelFilter === 'All Hostels' || h === selectedHostelFilter)
+          .map((h) => {
+            const ha = mAtt.filter((a) => a.hostel === h);
+            const hl = mLeaves.filter((l) => l.hostel === h);
+            return {
+              Hostel: h,
+              Month: reportMonth,
+              Present_Scans: ha.filter((a) => a.att_status === 'Present').length,
+              Leave_Marks: ha.filter((a) => a.att_status === 'Silent Leave').length,
+              Approved_Leaves: hl.filter((l) => l.status === 'Approved').length,
+            };
+          });
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            ${renderHostelFilterBar()}
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Monthly & Yearly HR Archive</h2>
+                  <p class="text-xs text-slate-500">Download Excel (.xlsx) reports for big storage, then clean old months from D1.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Monthly Report Card -->
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Monthly Report</span>
+                      <h3 class="text-sm font-bold text-slate-900">${reportMonth} (${selectedHostelFilter})</h3>
+                    </div>
+                    <input id="rep-month-in" type="month" value="${reportMonth}" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Present Scans</p>
+                      <p class="text-lg font-extrabold text-emerald-600">${mPresent.length}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Leave Marks</p>
+                      <p class="text-lg font-extrabold text-amber-600">${mLeaveAtt.length}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Approved Leaves</p>
+                      <p class="text-lg font-extrabold text-emerald-700">${mApprovedLeaves.length}</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${DEPTS.map((d) => `
+                      <div class="bg-white rounded-lg border border-slate-200 px-2 py-1.5 text-center">
+                        <div class="text-[10px] font-bold text-slate-500">${d}</div>
+                        <div class="text-xs font-extrabold text-slate-900">${mPresent.filter((a) => a.dept === d).length}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" id="btn-dl-monthly" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 flex items-center justify-center gap-1.5">
+                      <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Download Monthly Excel
+                    </button>
+                    <button type="button" id="btn-clean-month" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 flex items-center justify-center gap-1.5">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i> Clean ${reportMonth} from D1
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Yearly Report Card -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Yearly Report</span>
+                      <h3 class="text-sm font-bold text-slate-900">Year ${reportYear} (${selectedHostelFilter})</h3>
+                    </div>
+                    <input id="rep-year-in" type="number" min="2024" max="2035" value="${reportYear}" class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Year Scans</p>
+                      <p class="text-lg font-extrabold text-emerald-600">${yPresent.length}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Total Logs</p>
+                      <p class="text-lg font-extrabold text-slate-900">${yAtt.length}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                      <p class="text-[10px] font-semibold text-slate-500">Approved Leaves</p>
+                      <p class="text-lg font-extrabold text-emerald-700">${yApprovedLeaves.length}</p>
+                    </div>
+                  </div>
+
+                  <div class="max-h-36 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                    <table class="w-full text-[11px] text-left">
+                      <thead class="bg-slate-100 text-slate-600 font-bold sticky top-0">
+                        <tr>
+                          <th class="px-2.5 py-1.5">Month</th>
+                          <th class="px-2.5 py-1.5">Present</th>
+                          <th class="px-2.5 py-1.5">Leave</th>
+                          <th class="px-2.5 py-1.5">Appr. Leave</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${monthsOfYear.map((r) => `
+                          <tr>
+                            <td class="px-2.5 py-1 font-semibold text-slate-800">${r.Month}</td>
+                            <td class="px-2.5 py-1 text-emerald-700 font-bold">${r.Present_Scans}</td>
+                            <td class="px-2.5 py-1 text-amber-700">${r.Leave_Marks}</td>
+                            <td class="px-2.5 py-1 text-indigo-700">${r.Approved_Leaves}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <button type="button" id="btn-dl-yearly" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download Yearly Excel (${reportYear})
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- D1 Auto-Clean Status Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <h3 class="text-sm font-bold text-slate-900">Safe Manual Cleanup (No Silent Auto-Delete)</h3>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">HR confirms before cleaning • BG History never deleted</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">Silent auto-delete is disabled so your Yearly Report and records stay safe. Download the Excel backup first, then use Clean YYYY-MM above. Employees, Rooms, and Malpractice History are never deleted. Current live D1 rows: <strong>${state.attendance.length}</strong> attendance, <strong>${state.leaves.length}</strong> leaves, <strong>${state.messages.length}</strong> messages.</p>
+            </div>
+          </div>
+        `;
+
+        attachHostelFilterHandlers();
+        document.getElementById('rep-month-in').addEventListener('change', (e) => {
+          if (e.target.value) { reportMonth = e.target.value; renderApp(); }
+        });
+        document.getElementById('rep-year-in').addEventListener('change', (e) => {
+          const v = String(e.target.value || '').trim();
+          if (/^\d{4}$/.test(v)) { reportYear = v; renderApp(); }
+        });
+
+        document.getElementById('btn-dl-monthly').addEventListener('click', () => {
+          downloadExcel(`Texmo_Monthly_Report_${reportMonth}`, [
+            { name: 'Monthly_Summary', rows: hostelSummaryRows.length ? hostelSummaryRows : [{ Info: 'No hostel data' }] },
+            { name: 'Attendance_Logs', rows: mAtt.length ? mAtt.map((a) => ({ Date: a.att_date, Hostel: a.hostel, Emp_ID: a.emp_id, Name: a.emp_name, Dept: a.dept, Shift: a.shift, Status: a.att_status, Marked_By: a.marked_by })) : [{ Info: 'No attendance logs for ' + reportMonth }] },
+            { name: 'Leave_Requests', rows: mLeaves.length ? mLeaves.map((l) => ({ Leave_ID: l.id, Hostel: l.hostel, Emp_ID: l.emp_id, Name: l.emp_name, Dept: l.dept, From: l.from_date, To: l.to_date, Reason: l.reason, Status: l.status })) : [{ Info: 'No leave requests for ' + reportMonth }] },
+            { name: 'Comm_Messages', rows: mMsgs.length ? mMsgs.map((m) => ({ Date: m.created_at, Hostel: m.hostel, Category: m.category, Sender: m.sender_name, Title: m.title, Message: m.body })) : [{ Info: 'No messages for ' + reportMonth }] },
+          ]);
+        });
+
+        document.getElementById('btn-dl-yearly').addEventListener('click', () => {
+          downloadExcel(`Texmo_Yearly_Report_${reportYear}`, [
+            { name: 'Yearly_Monthly_Breakdown', rows: monthsOfYear },
+            { name: 'Yearly_Attendance', rows: yAtt.length ? yAtt.map((a) => ({ Date: a.att_date, Hostel: a.hostel, Emp_ID: a.emp_id, Name: a.emp_name, Dept: a.dept, Shift: a.shift, Status: a.att_status, Marked_By: a.marked_by })) : [{ Info: 'No attendance logs for ' + reportYear }] },
+            { name: 'Yearly_Leaves', rows: yLeaves.length ? yLeaves.map((l) => ({ Leave_ID: l.id, Hostel: l.hostel, Emp_ID: l.emp_id, Name: l.emp_name, Dept: l.dept, From: l.from_date, To: l.to_date, Reason: l.reason, Status: l.status })) : [{ Info: 'No leave requests for ' + reportYear }] },
+            { name: 'Employee_Roster', rows: users.length ? users.map((u) => ({ Emp_ID: u.id, Type: roleLabel(u.role), Name: u.name, Hostel: u.hostel, Dept: u.dept, Shift: u.shift, Room: u.room || '', Status: u.status })) : [{ Info: 'No employees' }] },
+          ]);
+        });
+
+        document.getElementById('btn-clean-month').addEventListener('click', () => {
+          const back = document.getElementById('modal-backdrop');
+          document.getElementById('modal-box').innerHTML = `
+            <h3 class="text-base font-bold text-rose-700 mb-2">Clean ${reportMonth} from D1?</h3>
+            <p class="text-xs text-slate-600 mb-4">Make sure you have already downloaded the <strong>${reportMonth} Monthly Excel</strong> and saved it to your storage. This permanently deletes attendance, leave, and message logs for <strong>${reportMonth}</strong> from D1 (employees and rooms are kept).</p>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="c-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+              <button type="button" id="c-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Clean ${reportMonth}</button>
+            </div>`;
+          back.classList.remove('hidden'); back.classList.add('flex');
+          document.getElementById('c-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+          document.getElementById('c-confirm').addEventListener('click', async () => {
+            await api('/api/archive/clean', { method: 'DELETE', body: JSON.stringify({ month: reportMonth }) });
+            back.classList.add('hidden'); back.classList.remove('flex');
+            showToast(`Cleaned ${reportMonth} logs from D1!`);
+            await refreshState(true, true);
+          });
+        });
+      }
+
+      function renderCabMonitorTab(main) {
+        const dayAtt = filterByHostel(state.attendance).filter(
+          (a) => a.att_date === attDateFilter && a.att_status === 'Present' && (attShiftFilter === 'All Shifts' || a.shift === attShiftFilter)
+        );
+        const cabMap = {};
+        dayAtt.forEach((a) => {
+          const cab = a.cab_no || 'Cab 1';
+          if (!cabMap[cab]) cabMap[cab] = [];
+          cabMap[cab].push(a);
+        });
+        const cabEntries = Object.entries(cabMap).sort((a, b) => a[0].localeCompare(b[0]));
+
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Cab Monitoring (Automated)</h2>
+              <p class="text-xs text-emerald-800 font-medium">Live cab count &amp; headcount per shift from Cab QR scans</p>
+            </div>
+            <button type="button" id="cab-mon-excel" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+              <i data-lucide="download" class="w-4 h-4"></i> Cab Report Excel
+            </button>
+          </div>
+          ${renderHostelFilterBar()}
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <input id="cm-date-in" type="date" value="${attDateFilter}" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <select id="cm-shift-sel" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="All Shifts" ${attShiftFilter === 'All Shifts' ? 'selected' : ''}>All Shifts</option>
+                ${SHIFTS.map((s) => `<option value="${s}" ${attShiftFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex gap-3 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800">Total Cabs Out: ${cabEntries.length}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-900">Total Workers: ${dayAtt.length}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${cabEntries.length ? cabEntries.map(([cab, list]) => {
+              const userMap = {};
+              state.users.forEach((u) => { userMap[u.id] = u; });
+              return `
+                <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="bus" class="w-4 h-4"></i></span>
+                      <div><h3 class="text-sm font-extrabold text-slate-900">${cab}</h3><p class="text-[10px] text-slate-500">${attShiftFilter}</p></div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">${list.length} Boarded</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                    ${DEPTS.map((d) => `<div class="bg-slate-50 rounded-lg py-1 border border-slate-200"><div class="font-bold text-slate-500">${d}</div><div class="font-extrabold text-slate-900">${list.filter((x) => x.dept === d).length}</div></div>`).join('')}
+                  </div>
+                  <div class="space-y-1 max-h-44 overflow-y-auto">
+                    ${list.map((m) => {
+                      const ph = userMap[m.emp_id]?.phone || '-';
+                      return `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-50/40 border border-emerald-100 flex items-center justify-between text-[11px]"><div><span class="font-bold">${m.emp_name}</span> <span class="text-slate-500">(${m.dept})</span></div><div class="text-right">${ph !== '-' ? `<a href="tel:${ph}" class="text-emerald-700 font-semibold underline">${ph}</a>` : m.shift}</div></div>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">No Cab QR scans recorded for this date &amp; shift yet.</div>'}
+          </div>
+        `;
+        attachHostelFilterHandlers();
+        document.getElementById('cm-date-in').addEventListener('change', (e) => { attDateFilter = e.target.value; renderApp(); });
+        document.getElementById('cm-shift-sel').addEventListener('change', (e) => { attShiftFilter = e.target.value; renderApp(); });
+        document.getElementById('cab-mon-excel').addEventListener('click', () => {
+          const summary = cabEntries.map(([cab, list]) => ({
+            Date: attDateFilter, Shift: attShiftFilter, Cab_Vehicle: cab, Total_Boarded: list.length,
+            PDN: list.filter((x) => x.dept === 'PDN').length, PDN2: list.filter((x) => x.dept === 'PDN2').length,
+            PDN3: list.filter((x) => x.dept === 'PDN3').length, MDN: list.filter((x) => x.dept === 'MDN').length,
+          }));
+          const details = dayAtt.map((a) => ({ Date: a.att_date, Shift: a.shift, Cab_Vehicle: a.cab_no || 'Cab 1', Hostel: a.hostel, ID: a.emp_id, Name: a.emp_name, Dept: a.dept }));
+          downloadExcel(`Cab_Monitoring_${attDateFilter}`, [
+            { name: 'Cab_Summary', rows: summary.length ? summary : [{ Info: 'No cabs' }] },
+            { name: 'Cab_Passengers', rows: details.length ? details : [{ Info: 'No passengers' }] },
+          ]);
+        });
+      }
+
+      function renderHomeTab(main) {
+        const totalBeds = state.rooms.reduce((s, r) => s + r.base_capacity + (r.extra_beds || 0), 0);
+        const occupied = getOccupied('All Hostels').length;
+        main.innerHTML = `
+          <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-700 p-5 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Welcome, ${currentUser.name}</span>
+                  <h2 class="text-xl font-extrabold tracking-tight">Texmo Hostel Management Campus</h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white/15 border border-emerald-300/30 text-xs font-bold">${state.hostels.length} Hostels • ${occupied}/${totalBeds} Beds</span>
+              </div>
+
+              <!-- 3D Isometric-Style Hostel, Trees & Cab Scene -->
+              <svg viewBox="0 0 540 210" class="w-full h-48 sm:h-56 rounded-2xl bg-gradient-to-b from-sky-100 via-emerald-50 to-emerald-100 border border-emerald-300/40 shadow-inner" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="skySun" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="100%" stop-color="#facc15"/>
+                  </linearGradient>
+                  <linearGradient id="roofFront" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#059669"/>
+                    <stop offset="100%" stop-color="#065f46"/>
+                  </linearGradient>
+                </defs>
+                <!-- Sun & Clouds -->
+                <circle cx="475" cy="40" r="20" fill="url(#skySun)"/>
+                <ellipse cx="110" cy="34" rx="28" ry="10" fill="#ffffff" opacity="0.85"/>
+                <ellipse cx="130" cy="30" rx="20" ry="9" fill="#ffffff" opacity="0.9"/>
+                <ellipse cx="340" cy="28" rx="32" ry="10" fill="#ffffff" opacity="0.8"/>
+
+                <!-- Ground & 3D Lawn -->
+                <path d="M0 164 Q180 148 360 160 T540 154 L540 210 L0 210 Z" fill="#34d399" opacity="0.38"/>
+                <rect x="0" y="168" width="540" height="42" fill="#065f46" opacity="0.16"/>
+                <path d="M220 168 L280 210 L355 210 L265 168 Z" fill="#cbd5e1" opacity="0.85"/>
+
+                <!-- 3D Tree Left -->
+                <ellipse cx="52" cy="172" rx="22" ry="6" fill="#064e3b" opacity="0.22"/>
+                <rect x="48" y="128" width="8" height="44" rx="2" fill="#78350f"/>
+                <circle cx="52" cy="110" r="24" fill="#047857"/>
+                <circle cx="42" cy="106" r="18" fill="#10b981"/>
+                <circle cx="62" cy="116" r="15" fill="#059669"/>
+
+                <!-- 3D Main Hostel Building (Front + Side Extrusion) -->
+                <polygon points="108,168 250,168 250,74 108,74" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+                <polygon points="250,168 286,154 286,62 250,74" fill="#d1fae5" stroke="#047857" stroke-width="1.8"/>
+                <!-- 3D Pitched Roof -->
+                <polygon points="100,76 179,34 256,76" fill="url(#roofFront)" stroke="#064e3b" stroke-width="1.8"/>
+                <polygon points="179,34 216,24 292,64 256,76" fill="#064e3b"/>
+                <!-- Windows with 3D Frames -->
+                <rect x="124" y="88" width="22" height="20" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/>
+                <rect x="168" y="88" width="22" height="20" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/>
+                <rect x="212" y="88" width="22" height="20" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/>
+                <rect x="124" y="120" width="22" height="20" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/>
+                <rect x="212" y="120" width="22" height="20" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/>
+                <!-- Side Wall Windows -->
+                <polygon points="258,88 278,80 278,98 258,106" fill="#6ee7b7" stroke="#047857" stroke-width="1.2"/>
+                <polygon points="258,118 278,110 278,128 258,136" fill="#6ee7b7" stroke="#047857" stroke-width="1.2"/>
+                <!-- Entrance Arch -->
+                <rect x="164" y="124" width="30" height="44" rx="4" fill="#065f46"/>
+                <rect x="168" y="128" width="22" height="40" rx="2" fill="#047857"/>
+
+                <!-- 3D Second Block (Apartment Wing) -->
+                <polygon points="304,168 398,168 398,94 304,94" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                <polygon points="398,168 424,158 424,84 398,94" fill="#a7f3d0" stroke="#059669" stroke-width="1.6"/>
+                <polygon points="298,95 351,64 404,95" fill="#10b981" stroke="#047857" stroke-width="1.6"/>
+                <polygon points="351,64 378,56 428,85 404,95" fill="#047857"/>
+                <rect x="318" y="106" width="18" height="16" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+                <rect x="344" y="106" width="18" height="16" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+                <rect x="370" y="106" width="18" height="16" rx="2" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+                <rect x="342" y="134" width="22" height="34" rx="3" fill="#065f46"/>
+
+                <!-- 3D Texmo Cab on Road -->
+                <ellipse cx="470" cy="182" rx="34" ry="5" fill="#064e3b" opacity="0.25"/>
+                <rect x="438" y="148" width="64" height="28" rx="6" fill="#047857"/>
+                <rect x="444" y="153" width="16" height="11" rx="2" fill="#ecfdf5"/>
+                <rect x="464" y="153" width="16" height="11" rx="2" fill="#ecfdf5"/>
+                <rect x="484" y="153" width="12" height="11" rx="2" fill="#a7f3d0"/>
+                <circle cx="452" cy="178" r="6.5" fill="#0f172a"/>
+                <circle cx="452" cy="178" r="2.5" fill="#cbd5e1"/>
+                <circle cx="488" cy="178" r="6.5" fill="#0f172a"/>
+                <circle cx="488" cy="178" r="2.5" fill="#cbd5e1"/>
+
+                <!-- 3D Tree Right -->
+                <ellipse cx="516" cy="166" rx="16" ry="5" fill="#064e3b" opacity="0.2"/>
+                <rect x="513" y="130" width="6" height="36" rx="2" fill="#78350f"/>
+                <circle cx="516" cy="116" r="18" fill="#059669"/>
+                <circle cx="508" cy="114" r="13" fill="#34d399"/>
+              </svg>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-emerald-950 uppercase tracking-wide">Special Features of Texmo Hostel Management</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Everything built to run all 4 hostels, rotational shifts, cabs, and background checks from one portal.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">1. 4-Hostel Room &amp; Bed Control</div>
+                  <p class="text-slate-600">Vada Madurai, New Land, Aishwarya Apartment &amp; AndiThottam with live bed counts, +1 manual beds, add/delete rooms &amp; hostels.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">2. 30s Anti-Malpractice Cab QR</div>
+                  <p class="text-slate-600">QR rotates every 30 seconds so old photos never work. Auto-calculates PDN, PDN2, PDN3 &amp; MDN counts.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">3. Automated Cab Monitoring</div>
+                  <p class="text-slate-600">Tracks how many cabs (Cab 1–5 or Vehicle No.) go out per shift and exactly who boarded each cab.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">4. Auto-IN &amp; Auto Silent Leave</div>
+                  <p class="text-slate-600">Auto-rotates weekly shifts every Monday (7.30→4.00→12.30), marks Silent Leave after shift start, and returns workers IN after shift ends.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">5. Background Check &amp; Red Flag</div>
+                  <p class="text-slate-600">Blocks blacklisted malpractice re-registrations by phone/ID and alerts HR Management with the original reason.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <div class="font-extrabold text-emerald-900">6. Excel Archive &amp; D1 Auto-Clean</div>
+                  <p class="text-slate-600">Monthly &amp; Yearly Excel exports for big storage plus automatic 90-day D1 cleanup on the 1st of every month.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+
+
+      function openExitModal(uid, uname, mode) {
+        const isDel = mode === 'delete';
+        const back = document.getElementById('modal-backdrop');
+        document.getElementById('modal-box').innerHTML = `
+          <h3 class="text-base font-bold ${isDel ? 'text-rose-700' : 'text-slate-900'} mb-1">${isDel ? 'Delete Resident &amp; Save Reason' : 'Exit / Vacate Resident'}</h3>
+          <p class="text-xs text-slate-600 mb-3">${isDel ? 'Remove' : 'Record exit history for'} <strong>${uname}</strong> (${uid})${isDel ? ' from active portal and log in Background History.' : ' before freeing their bed.'}</p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Exit Type</label>
+              <select id="exit-type-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="Normal Vacate">Normal Vacate</option>
+                <option value="Resigned">Resigned</option>
+                <option value="Malpractice">Malpractice (RED FLAG / Block Re-Entry)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Reason (Saved in Background History)</label>
+              <textarea id="exit-reason-in" rows="2" placeholder="Enter reason (e.g., QR misuse, resigned, completed internship...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="ex-cancel" class="px-3 py-2 rounded-xl text-xs bg-slate-100">Cancel</button>
+              <button type="button" id="ex-confirm" class="px-4 py-2 rounded-xl text-xs font-bold ${isDel ? 'bg-rose-600' : 'bg-emerald-600'} text-white">${isDel ? 'Save Reason &amp; Delete' : 'Save &amp; Vacate'}</button>
+            </div>
+          </div>`;
+        back.classList.remove('hidden'); back.classList.add('flex');
+        document.getElementById('ex-cancel').addEventListener('click', () => { back.classList.add('hidden'); back.classList.remove('flex'); });
+        document.getElementById('ex-confirm').addEventListener('click', async () => {
+          const reason = document.getElementById('exit-reason-in').value.trim();
+          const exitType = document.getElementById('exit-type-sel').value;
+          if (!reason) { showToast('Please enter a reason', 'error'); return; }
+          try {
+            if (isDel) {
+              await api('/api/users', { method: 'DELETE', body: JSON.stringify({ id: uid, exitType, reason }) });
+            } else {
+              await api('/api/users/exit', { method: 'POST', body: JSON.stringify({ id: uid, exitType, reason }) });
+            }
+            back.classList.add('hidden'); back.classList.remove('flex');
+            showToast(exitType === 'Malpractice' ? 'Marked Malpractice (Red Flag)!' : `Saved (${exitType})!`);
+            await refreshState(true, true);
+          } catch (err) {
+            showToast(err.message || 'Action failed', 'error');
+          }
+        });
+      }
+
+      function renderHREmployeesTab(main) {
+        const employees = getEmployees(selectedHostelFilter);
+        main.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Employee &amp; Intern Monitor</h2>
+              <p class="text-xs text-slate-500">Full live directory (${employees.length} residents) — search, call, change shift/week-off, vacate or delete</p>
+            </div>
+            <button type="button" id="emp-dir-excel-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i data-lucide="download" class="w-4 h-4"></i> Download Directory Excel</button>
+          </div>
+          ${renderHostelFilterBar()}
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Employee Monitor</h3>
+              <input id="hr-search-emp" type="text" placeholder="Search name, ID, phone, hostel, dept..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-full sm:w-64 outline-none" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]"><th class="py-2 pr-3">Employee</th><th class="py-2 px-3">Hostel</th><th class="py-2 px-3">Dept / Room</th><th class="py-2 px-3">Shift / Week-Off</th><th class="py-2 px-3">Status</th><th class="py-2 pl-3 text-right">HR Control</th></tr></thead>
+                <tbody id="hr-emp-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+        `;
+        attachHostelFilterHandlers(() => renderHREmployeesTab(main));
+        const excelBtn = document.getElementById('emp-dir-excel-btn');
+        if (excelBtn) excelBtn.addEventListener('click', () => downloadExcel('Texmo_Employees', [{ name: 'Employees', rows: buildEmployeeRows(employees) }]));
+        const searchInput = document.getElementById('hr-search-emp');
+        function renderRows(q = '') {
+          const list = getEmployees(selectedHostelFilter).filter((e) => `${e.name} ${e.id} ${e.phone || ''} ${e.hostel} ${e.dept} ${e.shift} ${e.room}`.toLowerCase().includes(q.toLowerCase()));
+          const tbody = document.getElementById('hr-emp-tbody');
+          if (!tbody) return;
+          tbody.innerHTML = list.length ? list.map((e) => `
+            <tr>
+              <td class="py-2.5 pr-3"><div class="font-bold flex items-center gap-1.5">${e.name} ${roleBadge(e.role)}</div><div class="text-[11px] text-slate-500">${e.id}${e.phone && e.phone !== '-' ? ` • <a href="tel:${e.phone}" class="text-emerald-700 font-semibold underline">${e.phone}</a>` : ''}</div></td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${e.hostel}</span></td>
+              <td class="py-2.5 px-3"><div>${e.dept}</div><div class="text-[11px] text-slate-400">${e.room}</div></td>
+              <td class="py-2.5 px-3">
+                <div class="flex flex-col gap-1">
+                  <select data-uid="${e.id}" class="hr-shift-sel text-[11px] px-1.5 py-1 rounded-md border border-slate-300 bg-white">${SHIFTS.map((s) => `<option value="${s}" ${e.shift === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+                  <select data-uid="${e.id}" class="hr-wo-sel text-[10px] px-1.5 py-0.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','None'].map((d) => `<option value="${d}" ${(e.week_off || 'Sunday') === d ? 'selected' : ''}>Off: ${d.slice(0,3)}</option>`).join('')}</select>
+                </div>
+              </td>
+              <td class="py-2.5 px-3">${statusBadge(e.status)}<div class="text-[10px] text-slate-400 mt-0.5">${e.last_update}</div></td>
+              <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                <div class="inline-flex gap-1">
+                  <button type="button" data-uid="${e.id}" data-st="IN" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold ${e.status === 'IN' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">IN</button>
+                  <button type="button" data-uid="${e.id}" data-st="OUT" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold ${e.status === 'OUT' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700'}">OUT</button>
+                  ${e.status === 'VACATED'
+                    ? `<span class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white cursor-not-allowed">VACATED</span>`
+                    : `<button type="button" data-uid="${e.id}" data-st="VACATED" class="hr-st-btn px-2 py-1 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">VAC</button>`}
+                  <button type="button" data-uid="${e.id}" data-uname="${e.name}" class="hr-del-btn px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">Del</button>
+                </div>
+              </td>
+            </tr>
+          `).join('') : '<tr><td colspan="6" class="py-6 text-center text-slate-400">No employees found.</td></tr>';
+          tbody.querySelectorAll('.hr-wo-sel').forEach((sel) => sel.addEventListener('change', async () => {
+            try { await api('/api/users/week-off', { method: 'PATCH', body: JSON.stringify({ id: sel.dataset.uid, weekOff: sel.value }) }); showToast('Week-off day updated!'); await refreshState(true, true); } catch (err) { showToast(err.message, 'error'); }
+          }));
+          tbody.querySelectorAll('.hr-shift-sel').forEach((sel) => sel.addEventListener('change', async () => {
+            const u = state.users.find((x) => x.id === sel.dataset.uid);
+            try { await api('/api/status', { method: 'PATCH', body: JSON.stringify({ id: sel.dataset.uid, status: u ? u.status : 'IN', shift: sel.value }) }); showToast('Shift updated!'); await refreshState(true, true); } catch (err) { showToast(err.message, 'error'); }
+          }));
+          tbody.querySelectorAll('.hr-st-btn').forEach((b) => b.addEventListener('click', async () => {
+            if (b.dataset.st === 'VACATED') {
+              const u = state.users.find((x) => x.id === b.dataset.uid);
+              openExitModal(b.dataset.uid, u ? u.name : b.dataset.uid, 'vacate');
+              return;
+            }
+            try { await api('/api/status', { method: 'PATCH', body: JSON.stringify({ id: b.dataset.uid, status: b.dataset.st }) }); showToast(`Status set to ${b.dataset.st}`); await refreshState(true, true); } catch (err) { showToast(err.message, 'error'); }
+          }));
+          tbody.querySelectorAll('.hr-del-btn').forEach((b) => b.addEventListener('click', () => openExitModal(b.dataset.uid, b.dataset.uname, 'delete')));
+        }
+        renderRows('');
+        if (searchInput) searchInput.addEventListener('input', (e) => renderRows(e.target.value));
+      }
+
+      function renderApp() {
+        renderNav();
+        const main = document.getElementById('main-content');
+        if (activeTab === 'home') renderHomeTab(main);
+        else if (activeTab === 'monitor') renderHRMonitor(main);
+        else if (activeTab === 'employees') renderHREmployeesTab(main);
+        else if (activeTab === 'rooms' || activeTab === 'my-rooms') renderRoomsTab(main);
+        else if (activeTab === 'attendance' || activeTab === 'my-attendance') renderAttendanceTab(main);
+        else if (activeTab === 'leaves' || activeTab === 'my-leaves') renderLeavesTab(main);
+        else if (activeTab === 'my-dashboard') renderEmployeeDashboard(main);
+        else if (activeTab === 'comm') renderCommTab(main);
+        else if (activeTab === 'cab-monitor') renderCabMonitorTab(main);
+        else if (activeTab === 'reports') renderReportsTab(main);
+        lucide.createIcons();
+      }
+
+      syncAuthUI();
+      lucide.createIcons();
+
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved && !authToken) { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+        if (saved && authToken) enterApp(JSON.parse(saved));
+      } catch (e) {}
+
+      (function revealApp() {
+        function done() {
+          document.body.classList.remove('preload-hide');
+          var ldr = document.getElementById('app-loader');
+          if (ldr) ldr.style.display = 'none';
+        }
+        window.addEventListener('load', function() { setTimeout(done, 120); });
+        setTimeout(done, 1200);
+      })();
+    })();
+  </script>
+</body>
+</html>
